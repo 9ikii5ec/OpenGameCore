@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Combat",
+  "rootNamespace": "OpenGameCore.Combat",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}
