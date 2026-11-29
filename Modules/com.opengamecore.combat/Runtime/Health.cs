@@ -36,6 +36,14 @@ namespace OpenGameCore.Combat
             return true;
         }
 
+        internal void SetStartingHealth(int maximum)
+        {
+            maxHealth = maximum;
+            session = RuleRegistry.Runtime;
+            current = maximum;
+            healthChanged.Invoke(current);
+        }
+
         private void EnsureSession()
         {
             if (session == RuleRegistry.Runtime)
