@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor.PackageManager;
+
+namespace OpenGameCore.Editor
+{
+    internal sealed class GameCoreModule
+    {
+        public string Name { get; }
+        public string PackageName { get; }
+        public string Description { get; }
+
+        public GameCoreModule(string name, string suffix, string description)
+        {
+            Name = name;
+            PackageName = $"com.opengamecore.{suffix}";
+            Description = description;
+        }
+    }
+
+    internal static class ModuleCatalog
+    {
+        private const string Repository = "https://github.com/9ikii5ec/OpenGameCore.git";
+
+        internal static IReadOnlyList<GameCoreModule> Modules { get; } = new[]
+        {
+            new GameCoreModule("Saves", "saves", "Save and load global variables by slot."),
+            new GameCoreModule("Combat", "combat", "Health, damage rules, and 2D/3D contact signals.")
+        };
+
+        internal static string GetInstallIdentifier(GameCoreModule module)
+        {
+            PackageInfo core = PackageInfo.FindForAssembly(typeof(GameContext).Assembly);
+            if (core == null)
+                return null;
+
+            if (core.source is PackageSource.Embedded or PackageSource.Local)
+            {
+                string path = Path.GetFullPath(Path.Combine(core.resolvedPath, "..", "..", "Modules", module.PackageName));
+                return File.Exists(Path.Combine(path, "package.json")) ? "file:" + path.Replace('\\', '/') : null;
+            }
+
+            // A Git checkout of Base and its optional modules must come from the same release revision.
+            if (core.source == PackageSource.Git && !string.IsNullOrEmpty(core.git?.hash))
+                return $"{Repository}?path=/Modules/{module.PackageName}#{core.git.hash}";
+
+            return null;
+        }
+
+        internal static bool CanRemove(PackageInfo package) =>
+            package.isDirectDependency && package.source != PackageSource.Embedded;
+    }
+}
