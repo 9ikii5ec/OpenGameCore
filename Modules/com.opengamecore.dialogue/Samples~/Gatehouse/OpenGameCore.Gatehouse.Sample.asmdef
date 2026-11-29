@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Gatehouse.Sample",
+  "rootNamespace": "OpenGameCore.Samples",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Dialogue",
+  "rootNamespace": "OpenGameCore.Dialogue",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}

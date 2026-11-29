@@ -10,12 +10,14 @@ namespace OpenGameCore.Editor
         public string Name { get; }
         public string PackageName { get; }
         public string Description { get; }
+        public IReadOnlyList<string> Presets { get; }
 
-        public GameCoreModule(string name, string suffix, string description)
+        public GameCoreModule(string name, string suffix, string description, params string[] presets)
         {
             Name = name;
             PackageName = $"com.opengamecore.{suffix}";
             Description = description;
+            Presets = presets;
         }
     }
 
@@ -25,8 +27,9 @@ namespace OpenGameCore.Editor
 
         internal static IReadOnlyList<GameCoreModule> Modules { get; } = new[]
         {
-            new GameCoreModule("Saves", "saves", "Save and load global variables by slot."),
-            new GameCoreModule("Combat", "combat", "Health, damage rules, and 2D/3D contact signals.")
+            new GameCoreModule("Dialogue", "dialogue", "Branching conversations and choice signals.", "Story", "RPG"),
+            new GameCoreModule("Saves", "saves", "Save and load global variables by slot.", "Story", "RPG"),
+            new GameCoreModule("Combat", "combat", "Health, damage rules, and 2D/3D contact signals.", "2D Action", "RPG")
         };
 
         internal static string GetInstallIdentifier(GameCoreModule module)

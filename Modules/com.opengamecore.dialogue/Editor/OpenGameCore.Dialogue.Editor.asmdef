@@ -1,0 +1,11 @@
+{
+  "name": "OpenGameCore.Dialogue.Editor",
+  "rootNamespace": "OpenGameCore.Dialogue.Editor",
+  "references": [
+    "OpenGameCore.Dialogue"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

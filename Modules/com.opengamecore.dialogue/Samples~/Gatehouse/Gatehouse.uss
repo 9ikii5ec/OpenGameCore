@@ -1,0 +1,80 @@
+.gatehouse-screen {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: rgb(16, 24, 29);
+    color: rgb(236, 240, 231);
+}
+
+.gatehouse-card {
+    width: 100%;
+    max-width: 640px;
+    padding: 24px;
+    border-radius: 14px;
+    background-color: rgb(32, 45, 49);
+}
+
+.gatehouse-title {
+    font-size: 34px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.gatehouse-outcome {
+    color: rgb(172, 194, 178);
+    white-space: normal;
+    margin-bottom: 20px;
+}
+
+.gatehouse-dialogue {
+    margin-bottom: 18px;
+}
+
+.ogc-dialogue__speaker {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(241, 205, 148);
+    margin-bottom: 5px;
+}
+
+.ogc-dialogue__line {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.ogc-dialogue__button {
+    min-height: 36px;
+    margin-bottom: 6px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background-color: rgb(207, 224, 181);
+    color: rgb(22, 36, 32);
+    -unity-text-align: middle-left;
+    white-space: normal;
+}
+
+.ogc-dialogue__button:hover {
+    background-color: rgb(236, 240, 208);
+}
+
+.ogc-dialogue__button:disabled {
+    background-color: rgb(64, 77, 76);
+    color: rgb(192, 199, 193);
+    opacity: 1;
+}
+
+.gatehouse-load {
+    align-self: flex-start;
+    min-height: 30px;
+    padding: 4px 10px;
+    color: rgb(236, 240, 231);
+    background-color: rgb(49, 68, 72);
+}
+
+.gatehouse-status {
+    white-space: normal;
+    color: rgb(172, 194, 178);
+    margin-top: 6px;
+}

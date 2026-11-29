@@ -126,9 +126,7 @@ namespace OpenGameCore.Editor
             foreach (GameCoreModule module in ModuleCatalog.Modules)
             {
                 Toggle toggle = toggles[module.PackageName];
-                bool desired = selection == "RPG"
-                    || (selection == "Story" && module.Name == "Saves")
-                    || (selection == "2D Action" && module.Name == "Combat");
+                bool desired = module.Presets.Contains(selection);
                 if (toggle.enabledSelf)
                     toggle.SetValueWithoutNotify(desired);
                 else if (toggle.value != desired)

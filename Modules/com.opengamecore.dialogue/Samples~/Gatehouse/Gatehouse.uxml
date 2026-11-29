@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Gatehouse.uss" />
+    <ui:VisualElement class="gatehouse-screen">
+        <ui:VisualElement class="gatehouse-card">
+            <ui:Label text="The Gatehouse" class="gatehouse-title" />
+            <ui:Label name="outcome" class="gatehouse-outcome" />
+            <ui:VisualElement name="dialogue-mount" class="gatehouse-dialogue" />
+            <ui:Button name="load-outcome" text="Load last outcome" class="gatehouse-load" />
+            <ui:Label name="load-status" class="gatehouse-status" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
