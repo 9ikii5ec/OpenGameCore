@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Base.Editor",
+  "rootNamespace": "OpenGameCore.Editor",
+  "references": ["OpenGameCore.Base"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}
