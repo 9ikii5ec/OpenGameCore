@@ -211,6 +211,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1217218094}
+  - component: {fileID: 1217218095}
   m_Layer: 0
   m_Name: Gatekeeper Target
   m_TagString: Untagged
@@ -233,6 +234,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1217218095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217218093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8e955bfa2e04d2c8884762e4b7464f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpenGameCore.Dialogue::OpenGameCore.Dialogue.DialogueRunner
+  dialogue: {fileID: 11400000, guid: 664a81169b674a64eb5bc8ae3727c390, type: 2}
+  context: {fileID: 2084600132}
+  signalTarget: {fileID: 1217218093}
+--- !u!1 &1860238570
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1860238571}
+  m_Layer: 0
+  m_Name: Gatehouse Visitor
+  m_TagString: Player
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1860238571
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1860238570}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 12, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1961787784
 GameObject:
   m_ObjectHideFlags: 0
@@ -245,6 +292,7 @@ GameObject:
   - component: {fileID: 1961787787}
   - component: {fileID: 1961787786}
   - component: {fileID: 1961787785}
+  - component: {fileID: 1961787789}
   m_Layer: 0
   m_Name: Gatehouse UI
   m_TagString: Untagged
@@ -277,7 +325,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6aa7fadba934c8ca0909804b2c59eb3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: OpenGameCore.Dialogue::OpenGameCore.Dialogue.DialoguePanel
-  runner: {fileID: 2084600133}
+  runner: {fileID: 1217218095}
   mountElement: dialogue-mount
   startLabel: Speak to the guard
 --- !u!114 &1961787787
@@ -318,6 +366,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1961787789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1961787784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5310b2ea3e2ce7e42bdc4bb2423150d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: OpenGameCore.Gatehouse.Sample::OpenGameCore.Samples.GatehouseWatchHud
+  context: {fileID: 2084600132}
+  guard: {fileID: 1217218094}
+  visitor: {fileID: 1860238571}
 --- !u!1 &2084600131
 GameObject:
   m_ObjectHideFlags: 0
@@ -329,7 +392,6 @@ GameObject:
   - component: {fileID: 2084600135}
   - component: {fileID: 2084600132}
   - component: {fileID: 2084600134}
-  - component: {fileID: 2084600133}
   m_Layer: 0
   m_Name: Gatehouse Rules
   m_TagString: Untagged
@@ -357,21 +419,6 @@ MonoBehaviour:
       integerValue: 0
       floatValue: 0
       stringValue: Unresolved
---- !u!114 &2084600133
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2084600131}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c8e955bfa2e04d2c8884762e4b7464f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: OpenGameCore.Dialogue::OpenGameCore.Dialogue.DialogueRunner
-  dialogue: {fileID: 11400000, guid: 664a81169b674a64eb5bc8ae3727c390, type: 2}
-  context: {fileID: 2084600132}
-  signalTarget: {fileID: 1217218093}
 --- !u!114 &2084600134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -534,6 +581,106 @@ MonoBehaviour:
         integerValue: 0
         floatValue: 0
         stringValue: gatehouse-demo
+  - trigger: gate.watch.initialize
+    conditions: []
+    actions:
+    - typeId: ai.start-patrol
+      arguments:
+      - kind: 2
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 4
+        stringValue: 
+      - kind: 2
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 2
+        stringValue: 
+      - kind: 2
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 1.5
+        stringValue: 
+      - kind: 2
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0.5
+        stringValue: 
+  - trigger: ai.detected
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.watch.intent
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: talk
+    actions:
+    - typeId: dialogue.start
+      arguments: []
+  - trigger: ai.detected
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.watch.intent
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: fight
+    actions:
+    - typeId: dialogue.end
+      arguments: []
+  - trigger: ai.detected
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.watch.intent
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: fight
+    actions:
+    - typeId: combat.initialize-health
+      arguments:
+      - kind: 1
+        booleanValue: 0
+        integerValue: 25
+        floatValue: 0
+        stringValue: 
+    - typeId: combat.apply-damage
+      arguments:
+      - kind: 1
+        booleanValue: 0
+        integerValue: 25
+        floatValue: 0
+        stringValue: 
+    - typeId: base.set-variable
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.outcome
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: Guard defeated
 --- !u!4 &2084600135
 Transform:
   m_ObjectHideFlags: 0
@@ -557,3 +704,4 @@ SceneRoots:
   - {fileID: 1217218094}
   - {fileID: 2084600135}
   - {fileID: 1961787788}
+  - {fileID: 1860238571}

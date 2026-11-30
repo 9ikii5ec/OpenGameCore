@@ -77,6 +77,20 @@
     margin-bottom: 18px;
 }
 
+.gatehouse-watch {
+    margin-bottom: 16px;
+}
+
+.gatehouse-watch-state {
+    color: rgb(172, 194, 178);
+    margin-bottom: 6px;
+}
+
+.gatehouse-watch-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
 .gatehouse-status {
     white-space: normal;
     color: rgb(172, 194, 178);

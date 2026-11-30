@@ -13,6 +13,16 @@ namespace OpenGameCore.Dialogue
                 (context, _) => context.Target != null
                     && context.Target.TryGetComponent(out DialogueRunner runner)
                     && runner.TryBegin());
+            registry.RegisterAction("dialogue.end", "Dialogue / End dialogue", EndDialogue);
+        }
+
+        private static bool EndDialogue(RuleContext context, RuleBlock _)
+        {
+            if (context.Target == null || !context.Target.TryGetComponent(out DialogueRunner runner))
+                return false;
+
+            runner.End();
+            return true;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
