@@ -5,12 +5,12 @@ OpenGameCore is a modular gameplay toolkit for Unity 6.3. Use named signals, con
 ## Get started
 
 1. Clone this repository and open it in Unity `6000.3.22f1`. The project includes the Base package.
-2. Open **Tools → Game Core → Setup**. Pick **Base only**, **Story** (Dialogue and Saves), **2D Action** (Combat), or **RPG** (Dialogue, Saves, and Combat). You can edit the selection before clicking **Apply**.
+2. Open **Tools → Game Core → Setup**. Pick **Base only**, **Story** (Dialogue and Saves), **2D Action** (Combat), or **RPG** (Dialogue, Saves, Inventory, and Combat). You can edit the selection before clicking **Apply**.
 3. Add a **Game Context** and a **Rule Runner** to a GameObject. Assign the context in the runner. Runners that share a context share its variables and signals.
 
 In the checkout, Setup installs the local UPM packages from `Modules/`. Removing a module removes its package dependency from the Unity project. Its source stays in the checkout for reinstallation. For Git distribution in a separate Unity project, add Base from `https://github.com/9ikii5ec/OpenGameCore.git?path=/Packages/com.opengamecore.base#<tag-or-commit>` after the chosen revision has been published. Setup resolves the optional packages from the same commit.
 
-When updating an existing Git installation to 0.2, update Base and reinstall the selected OpenGameCore modules through Setup to use their matching revisions. The Gatehouse combat route uses a Combat block introduced in 0.2.
+When updating an existing Git installation, update Base and reinstall the selected OpenGameCore modules through Setup to use their matching revisions.
 
 ## Make a rule
 
@@ -22,7 +22,8 @@ Enter Play Mode. In **Game Context**, set **Signal** to `choice.accept` and clic
 | --- | --- |
 | **Base** | Named signals, Boolean/integer/float/string variables, variable equality, and variable assignment |
 | **Dialogue** | Branching conversations, a UI Toolkit dialogue panel, choice signals, and a **Start dialogue** action |
-| **Saves** | Save and load the context's variables in a named slot under `Application.persistentDataPath/OpenGameCore/Saves`. Game code can persist additional state by implementing `ISaveParticipant` and using `SlotStore`. |
+| **Saves** | Save and load variables and `ISaveParticipant` components on the Game Context in a named slot under `Application.persistentDataPath/OpenGameCore/Saves`. Existing variable-only saves load in 0.3. |
+| **Inventory** | Stackable items with stable IDs and **Initialize bag**, **Has item**, **Give item**, and **Take item** rule blocks. |
 | **Combat** | Health, initialize health, apply damage, match target tag, and emit a signal when a 2D or 3D trigger is entered. Add **Contact Signal** to the trigger object and **Health** to the target. A rule triggered by `combat.contact` can check **Target tag equals** and run **Apply damage**. |
 
 Conditions must all pass before actions run in order. The runner stops on the first failed action. A rule with an unavailable block pauses, and its serialized settings remain available after reinstalling the package. If you remove a package that supplied components to your scenes or prefabs, Unity shows those components as missing until the package returns.
@@ -30,14 +31,18 @@ Conditions must all pass before actions run in order. The runner stops on the fi
 ## Play the Gatehouse sample
 
 1. Apply the **RPG** preset, then open **Window → Package Management → Package Manager**. On the **OpenGameCore Dialogue** package, import **Gatehouse** from the **Samples** tab.
-2. Open `Assets/Samples/OpenGameCore Dialogue/0.2.0/Gatehouse/Gatehouse.unity` and enter Play Mode.
-3. Choose **Speak to the guard**. Show the travel permit for a peaceful outcome, or challenge the guard and strike. With Saves installed, **Load last outcome** restores the result from the `gatehouse-demo` slot.
+2. Open `Assets/Samples/OpenGameCore Dialogue/0.3.0/Gatehouse/Gatehouse.unity` and enter Play Mode. When reimporting, replace any earlier Gatehouse import so the project has one copy of the sample assembly.
+3. Choose **Speak to the guard**. **Search for the travel permit** unlocks the peaceful choice and saves the item when Saves is installed. You can also challenge the guard and strike. Restart Play Mode and use **Load saved state** to recover the permit, the available choice, and the last outcome from the `gatehouse-demo` slot.
 
-Apply **Story** to remove Combat and keep Dialogue and Saves. The battle choice becomes unavailable, and the peaceful choice can still write and read its saved outcome. Apply **RPG** again to restore the battle with its original settings. The scene keeps its guard target free of Combat components until a rule initializes health at runtime.
+Apply **Story** to use Dialogue and Saves. The peaceful choice is immediately available without Inventory, and the battle choice needs Combat. Keep Inventory checked if you want the permit requirement without combat. Saving with Inventory removed retains its data in the slot for the next time Inventory is installed.
 
-To author a conversation, create an **OpenGameCore → Dialogue** asset and assign it to a **Dialogue Runner**. Give nodes and choices unique IDs, set the starting node, and specify each choice's destination. An empty destination ends the conversation. A choice raises its explicit signal or `dialogue.choice.<ID>` and can require a rule action by stable ID. Mount a **Dialogue Panel** on a UI Document for the default controls, or use the runner's current node and change event to render your own view.
+To author a conversation, create an **OpenGameCore → Dialogue** asset and assign it to a **Dialogue Runner**. Give nodes and choices unique IDs, set the starting node, and specify each choice's destination. An empty destination ends the conversation. A choice raises its explicit signal or `dialogue.choice.<ID>`. It can require a registered action and a list of rule conditions. For example, add `inventory.has-item` with a String item ID and an Integer count. Enable **Skip Unavailable Conditions** only for choices that should stay available when an optional module is removed. Mount a **Dialogue Panel** on a UI Document for the default controls, or use the runner's current node and change event to render your own view.
 
-Inventory and AI are planned.
+### Use Inventory in another scene
+
+Add an **Inventory Bag** to the **Game Context** object, or run **Inventory / Initialize bag** before loading a slot. **Give item** also creates a missing bag. Use the same case-sensitive item ID and stack limit each time you grant that item. Taking items requires the full requested count. Query amounts with `InventoryBag.GetCount` and enumerate stacks with `InventoryBag.GetStacks`. With Saves installed, the standard slot actions include the bag through `ISaveParticipant`.
+
+AI is planned.
 
 ## Add a module or integration
 

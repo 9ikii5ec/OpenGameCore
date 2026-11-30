@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,6 +13,7 @@ namespace OpenGameCore.Dialogue
         [SerializeField] private string startLabel = "Start dialogue";
 
         private VisualElement panel;
+        private readonly List<(DialogueChoice Choice, Button Button)> choiceButtons = new();
 
         private void OnEnable()
         {
@@ -40,11 +42,13 @@ namespace OpenGameCore.Dialogue
 
             panel?.RemoveFromHierarchy();
             panel = null;
+            choiceButtons.Clear();
         }
 
         private void Render()
         {
             panel.Clear();
+            choiceButtons.Clear();
             DialogueNode node = runner.CurrentNode;
             if (node == null)
             {
@@ -62,15 +66,27 @@ namespace OpenGameCore.Dialogue
 
             foreach (DialogueChoice choice in node.Choices)
             {
-                bool available = runner.IsAvailable(choice);
-                Button button = AddButton(available ? choice.Text : $"{choice.Text} (unavailable)",
-                    () => runner.TryChoose(choice.Id));
-                button.SetEnabled(available);
+                Button button = AddButton(choice.Text, () => runner.TryChoose(choice.Id));
                 button.userData = choice.Id;
+                choiceButtons.Add((choice, button));
             }
 
+            Update();
             if (node.Choices.Count == 0)
                 AddButton("Close", runner.End);
+        }
+
+        private void Update()
+        {
+            foreach (var (choice, button) in choiceButtons)
+            {
+                bool available = runner.IsAvailable(choice);
+                if (button.enabledSelf == available)
+                    continue;
+
+                button.SetEnabled(available);
+                button.text = available ? choice.Text : $"{choice.Text} (unavailable)";
+            }
         }
 
         private Button AddButton(string text, System.Action clicked)

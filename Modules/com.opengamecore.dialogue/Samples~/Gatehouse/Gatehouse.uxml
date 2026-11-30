@@ -4,8 +4,9 @@
         <ui:VisualElement class="gatehouse-card">
             <ui:Label text="The Gatehouse" class="gatehouse-title" />
             <ui:Label name="outcome" class="gatehouse-outcome" />
+            <ui:Button name="find-permit" text="Search for the travel permit" class="gatehouse-load gatehouse-permit" />
             <ui:VisualElement name="dialogue-mount" class="gatehouse-dialogue" />
-            <ui:Button name="load-outcome" text="Load last outcome" class="gatehouse-load" />
+            <ui:Button name="load-outcome" text="Load saved state" class="gatehouse-load" />
             <ui:Label name="load-status" class="gatehouse-status" />
         </ui:VisualElement>
     </ui:VisualElement>

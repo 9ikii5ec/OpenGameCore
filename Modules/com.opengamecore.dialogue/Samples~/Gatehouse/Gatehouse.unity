@@ -487,6 +487,53 @@ MonoBehaviour:
         integerValue: 0
         floatValue: 0
         stringValue: 
+  - trigger: gate.initialize
+    conditions: []
+    actions:
+    - typeId: inventory.initialize
+      arguments: []
+  - trigger: gate.find-permit
+    conditions: []
+    actions:
+    - typeId: inventory.give-item
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.travel-permit
+      - kind: 1
+        booleanValue: 0
+        integerValue: 1
+        floatValue: 0
+        stringValue: 
+      - kind: 1
+        booleanValue: 0
+        integerValue: 1
+        floatValue: 0
+        stringValue: 
+  - trigger: gate.find-permit
+    conditions:
+    - typeId: inventory.has-item
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.travel-permit
+      - kind: 1
+        booleanValue: 0
+        integerValue: 1
+        floatValue: 0
+        stringValue: 
+    actions:
+    - typeId: saves.save-slot
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse-demo
 --- !u!4 &2084600135
 Transform:
   m_ObjectHideFlags: 0

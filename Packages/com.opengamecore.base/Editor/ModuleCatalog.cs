@@ -29,6 +29,7 @@ namespace OpenGameCore.Editor
         {
             new GameCoreModule("Dialogue", "dialogue", "Branching conversations and choice signals.", "Story", "RPG"),
             new GameCoreModule("Saves", "saves", "Save and load global variables by slot.", "Story", "RPG"),
+            new GameCoreModule("Inventory", "inventory", "Stackable items, inventory rule blocks, and slot persistence.", "RPG"),
             new GameCoreModule("Combat", "combat", "Health, damage rules, and 2D/3D contact signals.", "2D Action", "RPG")
         };
 

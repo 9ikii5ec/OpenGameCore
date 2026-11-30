@@ -73,6 +73,10 @@
     background-color: rgb(49, 68, 72);
 }
 
+.gatehouse-permit {
+    margin-bottom: 18px;
+}
+
 .gatehouse-status {
     white-space: normal;
     color: rgb(172, 194, 178);

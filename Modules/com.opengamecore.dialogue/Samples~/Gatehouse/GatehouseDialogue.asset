@@ -23,11 +23,27 @@ MonoBehaviour:
       nextNodeId: peace-result
       signal: gate.choice.peace
       requiredActionId: 
+      conditions:
+      - typeId: inventory.has-item
+        arguments:
+        - kind: 3
+          booleanValue: 0
+          integerValue: 0
+          floatValue: 0
+          stringValue: gatehouse.travel-permit
+        - kind: 1
+          booleanValue: 0
+          integerValue: 1
+          floatValue: 0
+          stringValue: 
+      skipUnavailableConditions: 1
     - id: challenge
       text: Challenge the guard
       nextNodeId: fight
       signal: gate.choice.challenge
       requiredActionId: combat.initialize-health
+      conditions: []
+      skipUnavailableConditions: 0
   - id: peace-result
     speaker: Gatekeeper
     line: The seal is genuine. I'll open the gate for you.
@@ -41,6 +57,8 @@ MonoBehaviour:
       nextNodeId: fight-result
       signal: gate.choice.strike
       requiredActionId: combat.apply-damage
+      conditions: []
+      skipUnavailableConditions: 0
   - id: fight-result
     speaker: Gatekeeper
     line: I yield. The road is yours.

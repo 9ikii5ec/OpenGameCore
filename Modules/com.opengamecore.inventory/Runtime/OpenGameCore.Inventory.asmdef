@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Inventory",
+  "rootNamespace": "OpenGameCore.Inventory",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}

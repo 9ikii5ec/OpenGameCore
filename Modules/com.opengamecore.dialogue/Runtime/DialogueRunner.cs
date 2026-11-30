@@ -55,9 +55,18 @@ namespace OpenGameCore.Dialogue
             Changed?.Invoke();
         }
 
-        public bool IsAvailable(DialogueChoice choice) =>
-            choice != null && (string.IsNullOrWhiteSpace(choice.RequiredActionId)
-                || RuleRegistry.Runtime.TryGet(choice.RequiredActionId, RuleBlockKind.Action, out _));
+        public bool IsAvailable(DialogueChoice choice)
+        {
+            if (choice == null || (!string.IsNullOrWhiteSpace(choice.RequiredActionId)
+                && !RuleRegistry.Runtime.TryGet(choice.RequiredActionId, RuleBlockKind.Action, out _)))
+                return false;
+
+            return choice.Conditions.Count == 0 || (context != null
+                && RuleEngine.EvaluateConditions(choice.Conditions, context.CreateRuleContext(SignalTarget),
+                    RuleRegistry.Runtime, choice.SkipUnavailableConditions) == RuleResult.Succeeded);
+        }
+
+        private GameObject SignalTarget => signalTarget != null ? signalTarget : gameObject;
 
         public bool TryChoose(string choiceId)
         {
@@ -92,7 +101,7 @@ namespace OpenGameCore.Dialogue
                 }
 
                 if (context != null)
-                    context.RaiseSignal(choice.Signal, signalTarget != null ? signalTarget : gameObject);
+                    context.RaiseSignal(choice.Signal, SignalTarget);
             }
             finally
             {
