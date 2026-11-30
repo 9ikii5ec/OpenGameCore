@@ -12,9 +12,9 @@ namespace OpenGameCore.Saves
         {
             var slot = new RuleParameter("Slot", VariableValue.From("1"));
             registry.RegisterAction("saves.save-slot", "Saves / Save slot",
-                (context, block) => CreateStore().TrySave(block.GetArgument(0).Text, context.Variables), slot);
+                (context, block) => CreateStore().TrySave(block.GetArgument(0).Text, context.Variables, context.Game), slot);
             registry.RegisterAction("saves.load-slot", "Saves / Load slot",
-                (context, block) => CreateStore().TryLoad(block.GetArgument(0).Text, context.Variables), slot);
+                (context, block) => CreateStore().TryLoad(block.GetArgument(0).Text, context.Variables, context.Game), slot);
         }
 
         private static SlotStore CreateStore() =>

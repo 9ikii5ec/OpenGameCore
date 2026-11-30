@@ -45,11 +45,18 @@ namespace OpenGameCore
     {
         public GlobalVariables Variables { get; }
         public GameObject Target { get; }
+        public GameContext Game { get; }
 
         public RuleContext(GlobalVariables variables, GameObject target)
+            : this(variables, target, null)
+        {
+        }
+
+        internal RuleContext(GlobalVariables variables, GameObject target, GameContext game)
         {
             Variables = variables;
             Target = target;
+            Game = game;
         }
     }
 
@@ -70,18 +77,39 @@ namespace OpenGameCore
                 || !CanExecute(rule.Actions, RuleBlockKind.Action, registry))
                 return RuleResult.InvalidBlock;
 
-            foreach (RuleBlock block in rule.Conditions)
-            {
-                registry.TryGet(block.TypeId, RuleBlockKind.Condition, out RuleBlockDefinition definition);
-                if (!definition.Invoke(context, block))
-                    return RuleResult.ConditionFalse;
-            }
+            RuleResult conditions = EvaluateConditions(rule.Conditions, context, registry);
+            if (conditions != RuleResult.Succeeded)
+                return conditions;
 
             foreach (RuleBlock block in rule.Actions)
             {
                 registry.TryGet(block.TypeId, RuleBlockKind.Action, out RuleBlockDefinition definition);
                 if (!definition.Invoke(context, block))
                     return RuleResult.ActionFailed;
+            }
+
+            return RuleResult.Succeeded;
+        }
+
+        public static RuleResult EvaluateConditions(IReadOnlyList<RuleBlock> conditions, RuleContext context,
+            RuleRegistry registry, bool skipUnavailable = false)
+        {
+            foreach (RuleBlock block in conditions)
+            {
+                if (block == null || string.IsNullOrWhiteSpace(block.TypeId))
+                    return RuleResult.InvalidBlock;
+
+                if (!registry.TryGet(block.TypeId, RuleBlockKind.Condition, out RuleBlockDefinition definition))
+                {
+                    if (skipUnavailable && !registry.TryGet(block.TypeId, RuleBlockKind.Action, out _))
+                        continue;
+                    return RuleResult.InvalidBlock;
+                }
+
+                if (!definition.Matches(block))
+                    return RuleResult.InvalidBlock;
+                if (!definition.Invoke(context, block))
+                    return RuleResult.ConditionFalse;
             }
 
             return RuleResult.Succeeded;
@@ -130,7 +158,7 @@ namespace OpenGameCore
             if (context == null)
                 return;
 
-            var ruleContext = new RuleContext(context.Variables, signal.Target != null ? signal.Target : gameObject);
+            RuleContext ruleContext = context.CreateRuleContext(signal.Target != null ? signal.Target : gameObject);
             foreach (GameRule rule in rules)
             {
                 if (rule != null && string.Equals(rule.Trigger, signal.Name, StringComparison.Ordinal))

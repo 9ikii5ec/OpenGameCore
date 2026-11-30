@@ -71,6 +71,8 @@ namespace OpenGameCore
         public void RaiseSignal(string signalName, GameObject target) =>
             Signals.Publish(new GameSignal(signalName, target));
 
+        public RuleContext CreateRuleContext(GameObject target) => new(Variables, target, this);
+
         private void EnsureSession()
         {
             if (session == RuleRegistry.Runtime)
