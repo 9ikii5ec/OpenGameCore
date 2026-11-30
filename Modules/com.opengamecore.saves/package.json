@@ -1,10 +1,10 @@
 {
   "name": "com.opengamecore.saves",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "displayName": "OpenGameCore Saves",
   "description": "Slot-based persistence with rules for global variables.",
   "unity": "6000.3",
   "dependencies": {
-    "com.opengamecore.base": "0.3.0"
+    "com.opengamecore.base": "0.4.0"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.AI",
+  "rootNamespace": "OpenGameCore.AI",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}
