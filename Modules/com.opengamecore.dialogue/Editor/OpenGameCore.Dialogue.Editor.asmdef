@@ -2,7 +2,9 @@
   "name": "OpenGameCore.Dialogue.Editor",
   "rootNamespace": "OpenGameCore.Dialogue.Editor",
   "references": [
-    "OpenGameCore.Dialogue"
+    "OpenGameCore.Dialogue",
+    "OpenGameCore.Base",
+    "OpenGameCore.Base.Editor"
   ],
   "includePlatforms": [
     "Editor"

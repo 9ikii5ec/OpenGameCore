@@ -12,7 +12,7 @@ namespace OpenGameCore.Dialogue
         [SerializeField, Tooltip("Leave empty to end the conversation.")] private string nextNodeId;
         [SerializeField, Tooltip("Enter a signal name or leave empty for dialogue.choice.<ID>.")] private string signal;
         [SerializeField, Tooltip("Optional stable ID of a rule action required for this choice.")] private string requiredActionId;
-        [SerializeField, Tooltip("Rule conditions evaluated before this choice can be selected.")] private List<RuleBlock> conditions = new();
+        [SerializeField, HideInInspector] private List<RuleBlock> conditions = new();
         [SerializeField, Tooltip("Allow this choice to skip conditions from packages that are not installed.")] private bool skipUnavailableConditions;
 
         public string Id => id;

@@ -1,0 +1,11 @@
+{
+  "name": "OpenGameCore.Quests.Editor",
+  "rootNamespace": "OpenGameCore.Quests.Editor",
+  "references": [
+    "OpenGameCore.Base.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

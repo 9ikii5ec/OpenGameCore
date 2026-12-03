@@ -1,10 +1,10 @@
 {
   "name": "com.opengamecore.quests",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "displayName": "OpenGameCore Quests",
-  "description": "Quest stages and outcomes for gameplay rules and optional slot persistence.",
+  "description": "Quest authoring, gameplay rules, and optional slot persistence.",
   "unity": "6000.3",
   "dependencies": {
-    "com.opengamecore.base": "0.6.0"
+    "com.opengamecore.base": "0.7.0"
   }
 }
