@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Quests",
+  "rootNamespace": "OpenGameCore.Quests",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}
