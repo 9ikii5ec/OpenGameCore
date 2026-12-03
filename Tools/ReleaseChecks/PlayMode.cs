@@ -24,6 +24,7 @@ public sealed class ReleaseCheckPlayMode
         string phase = Environment.GetEnvironmentVariable("OGC_CHECK_PHASE");
         string path = Path.Combine(Application.persistentDataPath, "OpenGameCore", "Saves",
             "slot-gatehouse-demo", "state-opengamecore.variables.json");
+        string previousSlots = Path.Combine(Application.dataPath, "..", "previous-gatehouse-slots");
         try
         {
             yield return SceneManager.LoadSceneAsync("Gatehouse");
@@ -65,7 +66,21 @@ public sealed class ReleaseCheckPlayMode
             }
 
             if (phase == "seed")
+            {
+                if (hasQuests)
+                {
+                    var active = File.ReadAllBytes(path);
+                    Directory.CreateDirectory(previousSlots);
+                    Click(Peace(root));
+                    yield return null;
+                    AssertQuest(root, QuestPeace);
+                    File.Copy(path, Path.Combine(previousSlots, "peaceful.json"));
+                    yield return CompleteManualFight();
+                    File.Copy(path, Path.Combine(previousSlots, "combat.json"));
+                    File.WriteAllBytes(path, active);
+                }
                 yield break;
+            }
 
             yield return SceneManager.LoadSceneAsync("Gatehouse");
             yield return null;
@@ -92,19 +107,16 @@ public sealed class ReleaseCheckPlayMode
                 AssertQuest(root, QuestPeace);
                 yield return VerifyRestoredEnding(QuestPeace, "Passage granted");
 
-                yield return SceneManager.LoadSceneAsync("Gatehouse");
-                yield return null;
-                root = Root();
-                AssertQuest(root, QuestInitial);
-                Speak(root);
-                yield return null;
-                Click(Choice(root, "challenge"));
-                yield return null;
-                Click(Choice(root, "strike"));
-                yield return null;
-                AssertQuest(root, QuestCombat);
-                Assert.That(root.Q<Label>("outcome").text, Does.Contain("Guard defeated"));
+                yield return CompleteManualFight();
                 yield return VerifyRestoredEnding(QuestCombat, "Guard defeated");
+
+                if (phase == "restore" && Directory.Exists(previousSlots))
+                {
+                    File.Copy(Path.Combine(previousSlots, "peaceful.json"), path, overwrite: true);
+                    yield return VerifyRestoredEnding(QuestPeace, "Passage granted");
+                    File.Copy(Path.Combine(previousSlots, "combat.json"), path, overwrite: true);
+                    yield return VerifyRestoredEnding(QuestCombat, "Guard defeated");
+                }
             }
 
             if (hasAI)
@@ -130,6 +142,22 @@ public sealed class ReleaseCheckPlayMode
             if (phase != "seed" && File.Exists(path))
                 File.Delete(path);
         }
+    }
+
+    private static IEnumerator CompleteManualFight()
+    {
+        yield return SceneManager.LoadSceneAsync("Gatehouse");
+        yield return null;
+        var root = Root();
+        AssertQuest(root, QuestInitial);
+        Speak(root);
+        yield return null;
+        Click(Choice(root, "challenge"));
+        yield return null;
+        Click(Choice(root, "strike"));
+        yield return null;
+        AssertQuest(root, QuestCombat);
+        Assert.That(root.Q<Label>("outcome").text, Does.Contain("Guard defeated"));
     }
 
     private static IEnumerator VerifyRestoredEnding(string journal, string outcome)

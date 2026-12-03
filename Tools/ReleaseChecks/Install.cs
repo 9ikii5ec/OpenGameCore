@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using OpenGameCore;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEditor.PackageManager.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -117,6 +119,9 @@ public static class ReleaseCheckInstall
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scene) == null)
                 throw new InvalidOperationException("Gatehouse scene is unavailable.");
 
+            if (new Version(core.version.Split('-')[0]) >= new Version(0, 7) && expected.Contains(Prefix + "quests"))
+                VerifyQuestAuthoring(scene);
+
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scene, true) };
             PlayerSettings.companyName = "OpenGameCore.ReleaseChecks";
             PlayerSettings.productName = Environment.GetEnvironmentVariable("OGC_CHECK_ID");
@@ -130,6 +135,50 @@ public static class ReleaseCheckInstall
             SessionState.EraseInt(StepKey);
             EditorApplication.Exit(1);
         }
+    }
+
+    private static void VerifyQuestAuthoring(string scene)
+    {
+        EditorSceneManager.OpenScene(scene);
+        var runner = UnityEngine.Object.FindFirstObjectByType<RuleRunner>();
+        var serialized = new SerializedObject(runner);
+        var inspector = Type.GetType("OpenGameCore.Editor.RuleBlockInspector, OpenGameCore.Base.Editor", true);
+        var getIssue = inspector.GetMethod("GetIssue");
+        var selectOption = inspector.GetMethod("SelectArgumentOption");
+        var rules = serialized.FindProperty("rules");
+        int checks = 0;
+        for (int rule = 0; rule < rules.arraySize; rule++)
+        {
+            var actions = rules.GetArrayElementAtIndex(rule).FindPropertyRelative("actions");
+            for (int index = 0; index < actions.arraySize; index++)
+            {
+                var block = actions.GetArrayElementAtIndex(index);
+                string blockId = block.FindPropertyRelative("typeId").stringValue;
+                if (blockId is not ("quests.start" or "quests.advance" or "quests.complete"))
+                    continue;
+
+                if (getIssue.Invoke(null, new object[] { block, RuleBlockKind.Action }) != null)
+                    throw new InvalidOperationException($"Gatehouse has an invalid saved {blockId} rule.");
+
+                var arguments = block.FindPropertyRelative("arguments");
+                for (int argument = 0; argument < arguments.arraySize; argument++)
+                {
+                    var value = arguments.GetArrayElementAtIndex(argument).FindPropertyRelative("stringValue");
+                    string original = value.stringValue;
+                    const string bad = "release-check.invalid-id";
+                    value.stringValue = bad;
+                    string issue = (string)getIssue.Invoke(null, new object[] { block, RuleBlockKind.Action });
+                    if (issue == null || !issue.Contains(bad)
+                        || !(bool)selectOption.Invoke(null, new object[] { block, argument, original }))
+                        throw new InvalidOperationException($"Quest inspector validation failed for {blockId}.");
+                    checks++;
+                }
+            }
+        }
+        serialized.Update();
+        if (checks == 0)
+            throw new InvalidOperationException("No authored Gatehouse quest rules were found.");
+        Debug.Log($"OGC_RELEASE_QUEST_AUTHORING_PASS: {checks} invalid IDs detected in Edit Mode.");
     }
 
     private static bool TryGetSetup(out EditorWindow window, out Type type)

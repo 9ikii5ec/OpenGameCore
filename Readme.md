@@ -56,7 +56,11 @@ Each state transition sends a named Base signal with the guard as its target. Us
 
 ### Track a quest with Quests and Base
 
-Use **Quests / Start quest** on a rule trigger with a stable quest ID and its initial stage ID. **Advance quest** takes the expected current stage and the next stage. **Complete quest** records an outcome ID. The conditions **Is active**, **Stage equals**, and **Outcome equals** can drive dialogue choices, objectives, or other actions. The normal slot actions save the journal through `ISaveParticipant`. Run the quest's start rule before loading a slot so the journal is present. Starting the same quest again keeps its saved progress.
+1. Create an **OpenGameCore → Quest Definition** asset. Give the quest, each stage, and each outcome a stable ID. Titles and labels can change independently of their IDs.
+2. In **Rule Runner**, use **Quests / Start quest** and select the quest and initial stage. **Advance quest** takes the expected current stage and the next stage. **Complete quest** selects an outcome.
+3. Use **Is active**, **Stage equals**, or **Outcome equals** in rules or in the **Choice conditions** section of the Dialogue inspector.
+
+The inspectors flag duplicate definitions and unknown quest, stage, and outcome IDs in Edit Mode. The **Gatehouse Quest** asset declares the IDs used by the demo's peaceful and combat rules. Saves stores the original IDs through `ISaveParticipant`, so existing slots continue to load when those IDs stay the same. Run the quest's start rule before loading the slot to initialize the journal.
 
 ## Add a module or integration
 
@@ -75,4 +79,4 @@ pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.5.0
 pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Revision v0.5.0
 ```
 
-The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. When Quests is installed, the check also verifies the gate quest's active stage and both saved endings. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
+The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. Upgrades between versions with Quests also load the source version's active quest and both saved endings. Starting with 0.7, the check exercises the quest inspector's validation in Edit Mode. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
