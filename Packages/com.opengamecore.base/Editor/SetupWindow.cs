@@ -58,16 +58,19 @@ namespace OpenGameCore.Editor
             rootVisualElement.style.paddingTop = 12;
             rootVisualElement.style.paddingBottom = 12;
 
+            var content = new ScrollView();
+            content.style.flexGrow = 1;
+            rootVisualElement.Add(content);
             var heading = new Label("OpenGameCore modules");
             heading.style.unityFontStyleAndWeight = FontStyle.Bold;
             heading.style.fontSize = 16;
-            rootVisualElement.Add(heading);
-            rootVisualElement.Add(new Label("Base is installed. Choose a preset or select individual modules."));
+            content.Add(heading);
+            content.Add(new Label("Choose modules to install, update, or remove."));
 
             preset = new PopupField<string>("Preset", Presets.ToList(), 0);
             preset.style.marginTop = 10;
             preset.RegisterValueChangedCallback(change => SelectPreset(change.newValue));
-            rootVisualElement.Add(preset);
+            content.Add(preset);
 
             toggles.Clear();
             foreach (GameCoreModule module in ModuleCatalog.Modules)
@@ -79,15 +82,16 @@ namespace OpenGameCore.Editor
                     PreviewSelection();
                 });
                 toggles.Add(module.PackageName, toggle);
-                rootVisualElement.Add(toggle);
+                content.Add(toggle);
             }
 
             status = new HelpBox { style = { marginTop = 10 } };
-            rootVisualElement.Add(status);
+            content.Add(status);
 
             var controls = new VisualElement();
             controls.style.flexDirection = FlexDirection.Row;
             controls.style.marginTop = 8;
+            controls.style.flexShrink = 0;
             apply = new Button(ApplySelection) { text = "Apply" };
             refresh = new Button(() => ReadPackages()) { text = "Refresh" };
             controls.Add(apply);
@@ -139,13 +143,27 @@ namespace OpenGameCore.Editor
             PreviewSelection();
         }
 
-        private IEnumerable<(GameCoreModule Module, bool Install)> GetChanges()
+        private IEnumerable<(string Addition, string Removal, string Summary)> GetChanges()
         {
             foreach (GameCoreModule module in ModuleCatalog.Modules)
             {
                 Toggle toggle = toggles[module.PackageName];
-                if (toggle.enabledSelf && installed.ContainsKey(module.PackageName) != toggle.value)
-                    yield return (module, toggle.value);
+                if (!toggle.enabledSelf)
+                    continue;
+
+                if (!installed.TryGetValue(module.PackageName, out PackageInfo package))
+                {
+                    if (toggle.value && ModuleCatalog.GetInstallIdentifier(module) is string identifier)
+                        yield return (identifier, null, $"Install {module.Name}");
+                }
+                else if (!toggle.value)
+                {
+                    yield return (null, module.PackageName, $"Remove {module.Name}");
+                }
+                else if (ModuleCatalog.TryGetUpdate(module, package, out string update, out string summary))
+                {
+                    yield return (update, null, summary);
+                }
             }
         }
 
@@ -159,9 +177,8 @@ namespace OpenGameCore.Editor
                 return;
             }
 
-            string summary = string.Join(" · ", changes.Select(change =>
-                (change.Install ? "Install " : "Remove ") + change.Module.Name));
-            bool removesPackage = changes.Any(change => !change.Install);
+            string summary = string.Join("\n", changes.Select(change => change.Summary));
+            bool removesPackage = changes.Any(change => change.Removal != null);
             if (removesPackage)
                 summary += "\nComponents from removed packages will be unavailable until reinstalled.";
 
@@ -184,39 +201,18 @@ namespace OpenGameCore.Editor
                 return;
             }
 
-            var additions = new List<string>();
-            var removals = new List<string>();
-            var summary = new List<string>();
-            foreach (var (module, install) in GetChanges())
-            {
-                if (!install)
-                {
-                    removals.Add(module.PackageName);
-                    summary.Add($"Remove {module.Name}");
-                }
-                else
-                {
-                    string identifier = ModuleCatalog.GetInstallIdentifier(module);
-                    if (identifier == null)
-                    {
-                        ShowStatus($"{module.Name} is unavailable from this installation of Base.", HelpBoxMessageType.Warning);
-                        return;
-                    }
-
-                    additions.Add(identifier);
-                    summary.Add($"Install {module.Name}");
-                }
-            }
-
-            if (summary.Count == 0)
+            var changes = GetChanges().ToArray();
+            if (changes.Length == 0)
             {
                 ShowStatus("The selected modules are already up to date.");
                 return;
             }
 
-            applyRequest = Client.AddAndRemove(additions.ToArray(), removals.ToArray());
+            string[] additions = changes.Select(change => change.Addition).Where(value => value != null).ToArray();
+            string[] removals = changes.Select(change => change.Removal).Where(value => value != null).ToArray();
+            applyRequest = Client.AddAndRemove(additions, removals);
             SetControlsEnabled(false);
-            ShowStatus(string.Join(" · ", summary) + "…");
+            ShowStatus(string.Join("\n", changes.Select(change => change.Summary)) + "\nApplying package changes…");
         }
 
         private void CheckRequests()
@@ -260,7 +256,7 @@ namespace OpenGameCore.Editor
 
             SetControlsEnabled(true);
             if (status.text == "Checking installed modules…")
-                ShowStatus(string.Empty);
+                PreviewSelection();
         }
 
         private void SetControlsEnabled(bool enabled)

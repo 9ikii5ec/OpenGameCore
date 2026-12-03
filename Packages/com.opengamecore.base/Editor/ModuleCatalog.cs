@@ -55,5 +55,41 @@ namespace OpenGameCore.Editor
 
         internal static bool CanRemove(PackageInfo package) =>
             package.isDirectDependency && package.source != PackageSource.Embedded;
+
+        internal static bool TryGetUpdate(GameCoreModule module, PackageInfo installed,
+            out string identifier, out string summary)
+        {
+            identifier = null;
+            summary = null;
+            PackageInfo core = PackageInfo.FindForAssembly(typeof(GameContext).Assembly);
+            if (!installed.isDirectDependency || !IsOfficialGitPackage(core, $"Packages/{core?.name}")
+                || !IsOfficialGitPackage(installed, $"Modules/{module.PackageName}") || installed.git.hash == core.git.hash)
+                return false;
+
+            identifier = GetInstallIdentifier(module);
+            string from = installed.version;
+            string to = core.version;
+            if (from == to)
+            {
+                from = installed.git.hash.Substring(0, Math.Min(7, installed.git.hash.Length));
+                to = core.git.hash.Substring(0, Math.Min(7, core.git.hash.Length));
+            }
+
+            summary = $"Update {module.Name} ({from} → {to})";
+            return true;
+        }
+
+        private static bool IsOfficialGitPackage(PackageInfo package, string path)
+        {
+            if (package == null || package.source != PackageSource.Git || string.IsNullOrEmpty(package.git?.hash))
+                return false;
+
+            string prefix = $"{package.name}@{Repository}?path=";
+            if (!package.packageId.StartsWith(prefix, StringComparison.Ordinal))
+                return false;
+
+            string packagePath = package.packageId.Substring(prefix.Length).Split('#')[0].TrimStart('/');
+            return string.Equals(packagePath, path, StringComparison.Ordinal);
+        }
     }
 }
