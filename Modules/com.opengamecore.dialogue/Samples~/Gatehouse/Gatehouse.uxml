@@ -1,25 +1,35 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Gatehouse.uss" />
-    <ui:VisualElement class="gatehouse-screen">
-        <ui:VisualElement class="gatehouse-card">
-            <ui:Label text="The Gatehouse" class="gatehouse-title" />
-            <ui:Label name="outcome" class="gatehouse-outcome" />
-            <ui:VisualElement name="gatehouse-quest" class="gatehouse-quest">
-                <ui:Label text="Pass through the gate" class="gatehouse-quest-title" />
-                <ui:Label name="gatehouse-quest-progress" class="gatehouse-quest-progress" />
-            </ui:VisualElement>
-            <ui:VisualElement name="guard-watch" class="gatehouse-watch">
-                <ui:Label name="guard-state" class="gatehouse-watch-state" />
-                <ui:VisualElement class="gatehouse-watch-controls">
-                    <ui:Button name="approach-guard" text="Approach" class="gatehouse-load" />
-                    <ui:Button name="charge-guard" text="Charge" class="gatehouse-load" />
-                    <ui:Button name="retreat-from-guard" text="Step away" class="gatehouse-load" />
+    <ui:VisualElement name="gatehouse-screen" class="gatehouse-screen">
+        <ui:ScrollView class="gatehouse-card-scroll">
+            <ui:VisualElement class="gatehouse-card">
+                <ui:Label text="The Gatehouse" class="gatehouse-title" />
+                <ui:Label name="outcome" class="gatehouse-outcome" />
+                <ui:VisualElement name="gatehouse-quest" class="gatehouse-quest">
+                    <ui:Label text="Pass through the gate" class="gatehouse-quest-title" />
+                    <ui:Label name="gatehouse-quest-progress" class="gatehouse-quest-progress" />
                 </ui:VisualElement>
+                <ui:VisualElement name="guard-watch" class="gatehouse-watch">
+                    <ui:Label name="guard-state" class="gatehouse-watch-state" />
+                    <ui:VisualElement class="gatehouse-watch-controls">
+                        <ui:Button name="approach-guard" text="Approach" class="gatehouse-load" />
+                        <ui:Button name="charge-guard" text="Charge" class="gatehouse-load" />
+                        <ui:Button name="retreat-from-guard" text="Step away" class="gatehouse-load" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="find-permit" text="Search for the travel permit" class="gatehouse-load gatehouse-permit" />
+                <ui:VisualElement name="dialogue-mount" class="gatehouse-dialogue" />
+                <ui:Button name="load-outcome" text="Load saved state" class="gatehouse-load" />
+                <ui:Label name="load-status" class="gatehouse-status" />
             </ui:VisualElement>
-            <ui:Button name="find-permit" text="Search for the travel permit" class="gatehouse-load gatehouse-permit" />
-            <ui:VisualElement name="dialogue-mount" class="gatehouse-dialogue" />
-            <ui:Button name="load-outcome" text="Load saved state" class="gatehouse-load" />
-            <ui:Label name="load-status" class="gatehouse-status" />
+        </ui:ScrollView>
+        <ui:VisualElement name="gatehouse-world" class="gatehouse-world">
+            <ui:VisualElement class="gatehouse-world-input">
+                <ui:Label text="WASD or arrows to move. E to interact." />
+                <ui:Label text="You're blue. The permit is gold and the guard is red." class="gatehouse-status" />
+                <ui:Button name="world-use" text="Move closer to interact" class="gatehouse-load gatehouse-world-use" />
+                <ui:Label name="world-feedback" class="gatehouse-status" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

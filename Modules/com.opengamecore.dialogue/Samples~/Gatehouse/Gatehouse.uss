@@ -15,6 +15,43 @@
     background-color: rgb(32, 45, 49);
 }
 
+.gatehouse-card-scroll {
+    width: 100%;
+    max-width: 640px;
+}
+
+.gatehouse-world {
+    display: none;
+    flex-grow: 1;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.gatehouse-world-active {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 14px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.gatehouse-world-active .gatehouse-card-scroll {
+    width: 42%;
+    flex-shrink: 0;
+    max-width: none;
+}
+
+.gatehouse-world-input {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background-color: rgb(32, 45, 49);
+}
+
+.gatehouse-world-use {
+    align-self: stretch;
+}
+
 .gatehouse-title {
     font-size: 34px;
     -unity-font-style: bold;

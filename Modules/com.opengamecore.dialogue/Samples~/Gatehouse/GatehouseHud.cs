@@ -82,7 +82,7 @@ namespace OpenGameCore.Samples
 
             if (inventoryAvailable && findPermit != null)
             {
-                bool hasPermit = PlayerHasPermit();
+                bool hasPermit = HasTravelPermit(context);
                 bool canFind = !hasPermit && GatehouseQuest.CanResolve(context);
                 if (findPermit.enabledSelf != canFind)
                     findPermit.SetEnabled(canFind);
@@ -101,11 +101,11 @@ namespace OpenGameCore.Samples
 
         private void FindPermit()
         {
-            if (GatehouseQuest.CanResolve(context) && !PlayerHasPermit())
+            if (GatehouseQuest.CanResolve(context) && !HasTravelPermit(context))
                 context.RaiseSignal("gate.find-permit");
         }
 
-        private bool PlayerHasPermit() =>
+        internal static bool HasTravelPermit(GameContext context) =>
             RuleEngine.EvaluateConditions(HasPermit, context.CreateRuleContext(context.gameObject),
                 RuleRegistry.Runtime) == RuleResult.Succeeded;
 

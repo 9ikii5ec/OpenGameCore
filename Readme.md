@@ -25,6 +25,7 @@ Enter Play Mode. In **Game Context**, set **Signal** to `choice.accept` and clic
 | **Saves** | Save and load variables and `ISaveParticipant` components on the Game Context in a named slot under `Application.persistentDataPath/OpenGameCore/Saves`. Existing variable-only saves load in 0.3. |
 | **Inventory** | Stackable items with stable IDs and **Initialize bag**, **Has item**, **Give item**, and **Take item** rule blocks. |
 | **Quests** | A journal of quest stages and outcomes, with rule blocks and optional slot persistence. |
+| **Interactions** | Nearby targets, prompts, and named signals for interacting with scene objects. |
 | **Combat** | Health, initialize health, apply damage, match target tag, and emit a signal when a 2D or 3D trigger is entered. Add **Contact Signal** to the trigger object and **Health** to the target. A rule triggered by `combat.contact` can check **Target tag equals** and run **Apply damage**. |
 | **AI** | Waypoint patrol, proximity detection, return to route, and rule blocks for starting a patrol or checking its state |
 
@@ -35,6 +36,8 @@ Conditions must all pass before actions run in order. The runner stops on the fi
 1. Apply the **RPG** preset, then open **Window → Package Management → Package Manager**. On the **OpenGameCore Dialogue** package, import **Gatehouse** from the **Samples** tab.
 2. Open `Gatehouse.unity` in the imported sample folder under `Assets/Samples/OpenGameCore Dialogue/` and enter Play Mode. When reimporting, replace any earlier Gatehouse import so the project has one copy of the sample assembly.
 3. Choose **Speak to the guard**. **Search for the travel permit** unlocks the peaceful choice and saves the item when Saves is installed. You can also challenge the guard and strike. Restart Play Mode and use **Load saved state** to recover the permit, the available choice, and the last outcome from the `gatehouse-demo` slot.
+
+With Interactions installed, use **WASD** or the arrow keys to walk through the courtyard. Press **E** or click the nearby prompt to collect the gold permit, talk to the red guard, or open the gate. The gate opens after either ending. When Saves is installed, loading the slot restores the opened gate along with the outcome.
 
 Apply **Story** to use Dialogue, Quests, and Saves. The peaceful choice is immediately available without Inventory, and the battle choice needs Combat. Keep Inventory checked if you want the permit requirement without combat. Saving with Inventory removed retains its data in the slot for the next time Inventory is installed.
 
@@ -47,6 +50,10 @@ To author a conversation, create an **OpenGameCore → Dialogue** asset and assi
 ### Use Inventory in another scene
 
 Add an **Inventory Bag** to the **Game Context** object, or run **Inventory / Initialize bag** before loading a slot. **Give item** also creates a missing bag. Use the same case-sensitive item ID and stack limit each time you grant that item. Taking items requires the full requested count. Query amounts with `InventoryBag.GetCount` and enumerate stacks with `InventoryBag.GetStacks`. With Saves installed, the standard slot actions include the bag through `ISaveParticipant`.
+
+### Interact with a scene object
+
+Add **Interactable** to the object and set its **Game Context**, **Signal Name**, **Prompt**, and **Radius**. **Interactions / Configure target** can add the same component from a scene rule. Call **Read nearby prompt** and **Use nearby target** from rules that receive the player's GameObject as their target. An interaction sends the configured Base signal with the object as its target, so the same setup works with keyboard, on-screen controls, or your own controller.
 
 ### Set up a patrol with AI and Base
 
@@ -79,4 +86,4 @@ pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.5.0
 pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Revision v0.5.0
 ```
 
-The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. Upgrades between versions with Quests also load the source version's active quest and both saved endings. Starting with 0.7, the check exercises the quest inspector's validation in Edit Mode. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
+The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. Upgrades between versions with Quests also load the source version's active quest and both saved endings. Starting with 0.7, the check exercises the quest inspector's validation in Edit Mode. With Interactions installed, the check exercises the courtyard controls and reloads the gate after both endings. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.

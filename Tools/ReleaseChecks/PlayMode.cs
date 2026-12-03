@@ -32,6 +32,14 @@ public sealed class ReleaseCheckPlayMode
             var root = Root();
             bool hasAI = RuleRegistry.Runtime.TryGet("ai.start-patrol", RuleBlockKind.Action, out _);
             bool hasQuests = RuleRegistry.Runtime.TryGet("quests.start", RuleBlockKind.Action, out _);
+            bool hasInteractions = RuleRegistry.Runtime.TryGet("interactions.configure-target", RuleBlockKind.Action, out _);
+            if (hasInteractions && phase != "restore")
+            {
+                yield return VerifyNearbyInteractions();
+                yield return SceneManager.LoadSceneAsync("Gatehouse");
+                yield return null;
+                root = Root();
+            }
             if (hasQuests)
             {
                 AssertQuest(root, QuestInitial);
@@ -74,8 +82,12 @@ public sealed class ReleaseCheckPlayMode
                     Click(Peace(root));
                     yield return null;
                     AssertQuest(root, QuestPeace);
+                    if (hasInteractions)
+                        OpenGate(root);
                     File.Copy(path, Path.Combine(previousSlots, "peaceful.json"));
                     yield return CompleteManualFight();
+                    if (hasInteractions)
+                        OpenGate(Root());
                     File.Copy(path, Path.Combine(previousSlots, "combat.json"));
                     File.WriteAllBytes(path, active);
                 }
@@ -105,10 +117,14 @@ public sealed class ReleaseCheckPlayMode
             if (hasQuests)
             {
                 AssertQuest(root, QuestPeace);
-                yield return VerifyRestoredEnding(QuestPeace, "Passage granted");
+                if (hasInteractions)
+                    OpenGate(root);
+                yield return VerifyRestoredEnding(QuestPeace, "Passage granted", hasInteractions);
 
                 yield return CompleteManualFight();
-                yield return VerifyRestoredEnding(QuestCombat, "Guard defeated");
+                if (hasInteractions)
+                    OpenGate(Root());
+                yield return VerifyRestoredEnding(QuestCombat, "Guard defeated", hasInteractions);
 
                 if (phase == "restore" && Directory.Exists(previousSlots))
                 {
@@ -160,7 +176,55 @@ public sealed class ReleaseCheckPlayMode
         Assert.That(root.Q<Label>("outcome").text, Does.Contain("Guard defeated"));
     }
 
-    private static IEnumerator VerifyRestoredEnding(string journal, string outcome)
+    private static IEnumerator VerifyNearbyInteractions()
+    {
+        var root = Root();
+        var visitor = GameObject.Find("Gatehouse Visitor").transform;
+        var guard = GameObject.Find("Gatekeeper Target");
+        yield return Until(() => GameObject.Find("Gatehouse Permit") != null, "The nearby permit was not initialized.");
+        var permit = GameObject.Find("Gatehouse Permit");
+        var gate = GameObject.Find("Gatehouse Door");
+        var component = Type.GetType("OpenGameCore.Interactions.Interactable, OpenGameCore.Interactions", true);
+        foreach (var target in new[] { guard, permit, gate })
+            Assert.That(target.GetComponent(component), Is.Not.Null, target.name);
+
+        var use = root.Q<Button>("world-use");
+        Assert.That(use.enabledSelf, Is.False);
+        Key(root, KeyCode.E);
+        Assert.That(permit.activeSelf, Is.True, "An interaction at a distance has no effect.");
+        for (int step = 0; step < 4; step++)
+        {
+            Key(root, KeyCode.A);
+            Key(root, KeyCode.W);
+        }
+        Assert.That(Vector3.Distance(visitor.position, permit.transform.position), Is.LessThan(0.01f));
+        Assert.That(use.text, Does.Contain("Pick up the travel permit"));
+        Key(root, KeyCode.E);
+        Assert.That(permit.activeSelf, Is.False);
+
+        visitor.position = guard.transform.position + Vector3.forward;
+        yield return Until(() => use.text.Contains("Talk to the guard"), "The guard's nearby prompt was missing.");
+        Key(root, KeyCode.E);
+        yield return null;
+        Assert.That(Peace(root).enabledSelf, Is.True);
+
+        visitor.position = gate.transform.position + Vector3.right;
+        yield return Until(() => use.text.Contains("Open the gate"), "The gate's nearby prompt was missing.");
+        Key(root, KeyCode.E);
+        Assert.That(root.Q<Label>("world-feedback").text, Is.EqualTo("The gate is still locked."));
+        Assert.That(gate.transform.Find("Door leaf").localPosition.z, Is.EqualTo(0f));
+    }
+
+    private static void OpenGate(VisualElement root)
+    {
+        var gate = GameObject.Find("Gatehouse Door");
+        GameObject.Find("Gatehouse Visitor").transform.position = gate.transform.position + Vector3.right;
+        Key(root, KeyCode.E);
+        Assert.That(root.Q<Label>("world-feedback").text, Is.EqualTo("The gate is open."));
+        Assert.That(gate.transform.Find("Door leaf").localPosition.z, Is.GreaterThan(2f));
+    }
+
+    private static IEnumerator VerifyRestoredEnding(string journal, string outcome, bool gateOpen = false)
     {
         yield return SceneManager.LoadSceneAsync("Gatehouse");
         yield return null;
@@ -171,6 +235,11 @@ public sealed class ReleaseCheckPlayMode
         Assert.That(root.Q<Label>("load-status").text, Is.EqualTo("Saved state loaded."));
         Assert.That(root.Q<Label>("outcome").text, Does.Contain(outcome));
         AssertQuest(root, journal);
+        if (gateOpen)
+        {
+            var leaf = GameObject.Find("Gatehouse Door").transform.Find("Door leaf");
+            yield return Until(() => leaf.localPosition.z > 2f, "The saved gate state was not restored.");
+        }
         Speak(root);
         yield return null;
         Assert.That(Peace(root).enabledSelf, Is.False);
@@ -228,5 +297,13 @@ public sealed class ReleaseCheckPlayMode
         using var submit = NavigationSubmitEvent.GetPooled();
         submit.target = button;
         button.SendEvent(submit);
+    }
+
+    private static void Key(VisualElement root, KeyCode key)
+    {
+        var world = root.Q("gatehouse-world");
+        using var input = KeyDownEvent.GetPooled('\0', key, EventModifiers.None);
+        input.target = world;
+        world.SendEvent(input);
     }
 }

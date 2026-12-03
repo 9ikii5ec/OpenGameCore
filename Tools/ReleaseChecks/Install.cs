@@ -70,7 +70,8 @@ public static class ReleaseCheckInstall
                 var version = new Version(core.version.Split('-')[0]);
                 if (required.Except(selection).Any() || (!Upgrading
                     && ((version >= new Version(0, 4) && !selection.Contains(Prefix + "ai"))
-                        || (version >= new Version(0, 6) && !selection.Contains(Prefix + "quests")))))
+                        || (version >= new Version(0, 6) && !selection.Contains(Prefix + "quests"))
+                        || (version >= new Version(0, 8) && !selection.Contains(Prefix + "interactions")))))
                     throw new InvalidOperationException("Setup did not select the expected modules.");
 
                 if (Upgrading)
