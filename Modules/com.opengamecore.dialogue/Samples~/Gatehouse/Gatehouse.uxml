@@ -4,6 +4,10 @@
         <ui:VisualElement class="gatehouse-card">
             <ui:Label text="The Gatehouse" class="gatehouse-title" />
             <ui:Label name="outcome" class="gatehouse-outcome" />
+            <ui:VisualElement name="gatehouse-quest" class="gatehouse-quest">
+                <ui:Label text="Pass through the gate" class="gatehouse-quest-title" />
+                <ui:Label name="gatehouse-quest-progress" class="gatehouse-quest-progress" />
+            </ui:VisualElement>
             <ui:VisualElement name="guard-watch" class="gatehouse-watch">
                 <ui:Label name="guard-state" class="gatehouse-watch-state" />
                 <ui:VisualElement class="gatehouse-watch-controls">

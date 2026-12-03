@@ -12,8 +12,14 @@ using Object = UnityEngine.Object;
 
 public sealed class ReleaseCheckPlayMode
 {
+    private const string QuestId = "gatehouse.pass-through-gate";
+    private const string QuestInitial = "Find a way past the guard.";
+    private const string QuestPermit = "Show the travel permit to the guard.";
+    private const string QuestPeace = "Completed: the guard accepted the permit.";
+    private const string QuestCombat = "Completed: you defeated the guard.";
+
     [UnityTest]
-    public IEnumerator PatrolAndPermitWorkWithPackagesFromTheSelectedRevision()
+    public IEnumerator GatehouseProgressAndEndingsWorkWithPackagesFromTheSelectedRevision()
     {
         string phase = Environment.GetEnvironmentVariable("OGC_CHECK_PHASE");
         string path = Path.Combine(Application.persistentDataPath, "OpenGameCore", "Saves",
@@ -24,6 +30,12 @@ public sealed class ReleaseCheckPlayMode
             yield return null;
             var root = Root();
             bool hasAI = RuleRegistry.Runtime.TryGet("ai.start-patrol", RuleBlockKind.Action, out _);
+            bool hasQuests = RuleRegistry.Runtime.TryGet("quests.start", RuleBlockKind.Action, out _);
+            if (hasQuests)
+            {
+                AssertQuest(root, QuestInitial);
+                VerifyQuestRules();
+            }
             if (hasAI)
             {
                 var guard = GameObject.Find("Gatekeeper Target");
@@ -45,6 +57,11 @@ public sealed class ReleaseCheckPlayMode
                 yield return null;
                 Assert.That(Peace(root).enabledSelf, Is.True);
                 Assert.That(File.ReadAllText(path), Does.Contain("opengamecore.inventory"));
+                if (hasQuests)
+                {
+                    AssertQuest(root, QuestPermit);
+                    Assert.That(File.ReadAllText(path), Does.Contain("opengamecore.quests"));
+                }
             }
 
             if (phase == "seed")
@@ -60,6 +77,8 @@ public sealed class ReleaseCheckPlayMode
             yield return null;
             Assert.That(root.Q<Label>("load-status").text, Is.EqualTo("Saved state loaded."));
             Assert.That(Peace(root).enabledSelf, Is.True);
+            if (hasQuests)
+                AssertQuest(root, QuestPermit);
             var game = Object.FindFirstObjectByType<GameContext>();
             var condition = new RuleBlock("inventory.has-item", VariableValue.From("gatehouse.travel-permit"), VariableValue.From(1));
             Assert.That(RuleEngine.EvaluateConditions(new[] { condition }, game.CreateRuleContext(game.gameObject),
@@ -68,11 +87,42 @@ public sealed class ReleaseCheckPlayMode
             yield return null;
             Assert.That(root.Q<Label>("outcome").text, Does.Contain("Passage granted"));
 
+            if (hasQuests)
+            {
+                AssertQuest(root, QuestPeace);
+                yield return VerifyRestoredEnding(QuestPeace, "Passage granted");
+
+                yield return SceneManager.LoadSceneAsync("Gatehouse");
+                yield return null;
+                root = Root();
+                AssertQuest(root, QuestInitial);
+                Speak(root);
+                yield return null;
+                Click(Choice(root, "challenge"));
+                yield return null;
+                Click(Choice(root, "strike"));
+                yield return null;
+                AssertQuest(root, QuestCombat);
+                Assert.That(root.Q<Label>("outcome").text, Does.Contain("Guard defeated"));
+                yield return VerifyRestoredEnding(QuestCombat, "Guard defeated");
+            }
+
             if (hasAI)
             {
+                if (hasQuests)
+                {
+                    yield return SceneManager.LoadSceneAsync("Gatehouse");
+                    yield return null;
+                    root = Root();
+                }
                 Click(root.Q<Button>("charge-guard"));
                 yield return Until(() => root.Q<Label>("outcome").text.Contains("Guard defeated"),
                     "Detection did not route a charge to combat.");
+                if (hasQuests)
+                {
+                    AssertQuest(root, QuestCombat);
+                    yield return VerifyRestoredEnding(QuestCombat, "Guard defeated");
+                }
             }
         }
         finally
@@ -81,6 +131,55 @@ public sealed class ReleaseCheckPlayMode
                 File.Delete(path);
         }
     }
+
+    private static IEnumerator VerifyRestoredEnding(string journal, string outcome)
+    {
+        yield return SceneManager.LoadSceneAsync("Gatehouse");
+        yield return null;
+        var root = Root();
+        AssertQuest(root, QuestInitial);
+        Click(root.Q<Button>("load-outcome"));
+        yield return null;
+        Assert.That(root.Q<Label>("load-status").text, Is.EqualTo("Saved state loaded."));
+        Assert.That(root.Q<Label>("outcome").text, Does.Contain(outcome));
+        AssertQuest(root, journal);
+        Speak(root);
+        yield return null;
+        Assert.That(Peace(root).enabledSelf, Is.False);
+        Assert.That(Choice(root, "challenge").enabledSelf, Is.False);
+    }
+
+    private static void VerifyQuestRules()
+    {
+        var fixture = new GameObject("Quest rule verification");
+        try
+        {
+            var game = fixture.AddComponent<GameContext>();
+            RuleContext context = game.CreateRuleContext(fixture);
+            Assert.That(RunQuestAction(context, "quests.start", "first"), Is.EqualTo(RuleResult.Succeeded));
+            Assert.That(RunQuestAction(context, "quests.advance", "wrong", "second"), Is.EqualTo(RuleResult.ActionFailed));
+            Assert.That(RunQuestAction(context, "quests.advance", "first", "second"), Is.EqualTo(RuleResult.Succeeded));
+            Assert.That(RunQuestAction(context, "quests.start", "first"), Is.EqualTo(RuleResult.Succeeded));
+            var stage = new RuleBlock("quests.stage-equals", VariableValue.From(QuestId), VariableValue.From("second"));
+            Assert.That(RuleEngine.EvaluateConditions(new[] { stage }, context, RuleRegistry.Runtime), Is.EqualTo(RuleResult.Succeeded));
+            Assert.That(RunQuestAction(context, "quests.complete", "peaceful"), Is.EqualTo(RuleResult.Succeeded));
+            Assert.That(RunQuestAction(context, "quests.complete", "combat"), Is.EqualTo(RuleResult.ActionFailed));
+        }
+        finally
+        {
+            Object.DestroyImmediate(fixture);
+        }
+    }
+
+    private static RuleResult RunQuestAction(RuleContext context, string id, params string[] arguments)
+    {
+        VariableValue[] values = new[] { QuestId }.Concat(arguments).Select(value => VariableValue.From(value)).ToArray();
+        var rule = new GameRule("test", Array.Empty<RuleBlock>(), new[] { new RuleBlock(id, values) });
+        return RuleEngine.Execute(rule, context, RuleRegistry.Runtime);
+    }
+
+    private static void AssertQuest(VisualElement root, string progress) =>
+        Assert.That(root.Q<Label>("gatehouse-quest-progress").text, Is.EqualTo(progress));
 
     private static IEnumerator Until(Func<bool> condition, string message)
     {
@@ -91,7 +190,8 @@ public sealed class ReleaseCheckPlayMode
     }
 
     private static VisualElement Root() => Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
-    private static Button Peace(VisualElement root) => root.Query<Button>().ToList().Single(button => Equals(button.userData, "peace"));
+    private static Button Peace(VisualElement root) => Choice(root, "peace");
+    private static Button Choice(VisualElement root, string id) => root.Query<Button>().ToList().Single(button => Equals(button.userData, id));
     private static void Speak(VisualElement root) => Click(root.Query<Button>().ToList().Single(button => button.text == "Speak to the guard"));
 
     private static void Click(Button button)

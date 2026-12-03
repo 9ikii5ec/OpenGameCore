@@ -75,6 +75,9 @@ namespace OpenGameCore.Samples
 
         private void EnterRange(string intent)
         {
+            if (!GatehouseQuest.CanResolve(context))
+                return;
+
             context.Variables.TrySet("gate.watch.intent", VariableValue.From(intent));
             visitor.position = guard.position;
             nearGuard = true;
@@ -110,10 +113,20 @@ namespace OpenGameCore.Samples
         private void Refresh()
         {
             status.text = $"Guard: {guardState}";
-            bool canApproach = !nearGuard && guardState != "Alert";
-            approach.SetEnabled(canApproach);
-            charge.SetEnabled(canApproach && canCharge);
             retreat.SetEnabled(nearGuard);
+            Update();
+        }
+
+        private void Update()
+        {
+            if (signals == null)
+                return;
+
+            bool canApproach = !nearGuard && guardState != "Alert" && GatehouseQuest.CanResolve(context);
+            if (approach.enabledSelf != canApproach)
+                approach.SetEnabled(canApproach);
+            if (charge.enabledSelf != (canApproach && canCharge))
+                charge.SetEnabled(canApproach && canCharge);
         }
     }
 }

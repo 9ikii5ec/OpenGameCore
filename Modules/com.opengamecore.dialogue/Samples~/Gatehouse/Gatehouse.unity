@@ -451,6 +451,21 @@ MonoBehaviour:
   - trigger: gate.choice.peace
     conditions: []
     actions:
+    - typeId: quests.complete
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: peaceful
+  - trigger: gate.choice.peace
+    conditions: []
+    actions:
     - typeId: saves.save-slot
       arguments:
       - kind: 3
@@ -490,6 +505,33 @@ MonoBehaviour:
         integerValue: 0
         floatValue: 0
         stringValue: Guard defeated
+  - trigger: gate.choice.strike
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.outcome
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: Guard defeated
+    actions:
+    - typeId: quests.complete
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: combat
   - trigger: gate.choice.strike
     conditions:
     - typeId: base.variable-equals
@@ -559,6 +601,50 @@ MonoBehaviour:
         integerValue: 1
         floatValue: 0
         stringValue: 
+  - trigger: gate.find-permit
+    conditions:
+    - typeId: inventory.has-item
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.travel-permit
+      - kind: 1
+        booleanValue: 0
+        integerValue: 1
+        floatValue: 0
+        stringValue: 
+    - typeId: quests.stage-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: seek-passage
+    actions:
+    - typeId: quests.advance
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: seek-passage
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: present-permit
   - trigger: gate.find-permit
     conditions:
     - typeId: inventory.has-item
@@ -681,6 +767,242 @@ MonoBehaviour:
         integerValue: 0
         floatValue: 0
         stringValue: Guard defeated
+  - trigger: gate.initialize
+    conditions: []
+    actions:
+    - typeId: quests.start
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: seek-passage
+  - trigger: ai.detected
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.watch.intent
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: fight
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.outcome
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: Guard defeated
+    actions:
+    - typeId: quests.complete
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: combat
+  - trigger: ai.detected
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.watch.intent
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: fight
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.outcome
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: Guard defeated
+    actions:
+    - typeId: saves.save-slot
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse-demo
+  - trigger: gate.load
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.loaded
+      - kind: 0
+        booleanValue: 1
+        integerValue: 0
+        floatValue: 0
+        stringValue: 
+    - typeId: quests.is-active
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.outcome
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: Passage granted
+    actions:
+    - typeId: quests.complete
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: peaceful
+  - trigger: gate.load
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.loaded
+      - kind: 0
+        booleanValue: 1
+        integerValue: 0
+        floatValue: 0
+        stringValue: 
+    - typeId: quests.is-active
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.outcome
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: Guard defeated
+    actions:
+    - typeId: quests.complete
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: combat
+  - trigger: gate.load
+    conditions:
+    - typeId: base.variable-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gate.loaded
+      - kind: 0
+        booleanValue: 1
+        integerValue: 0
+        floatValue: 0
+        stringValue: 
+    - typeId: quests.stage-equals
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: seek-passage
+    - typeId: inventory.has-item
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.travel-permit
+      - kind: 1
+        booleanValue: 0
+        integerValue: 1
+        floatValue: 0
+        stringValue: 
+    actions:
+    - typeId: quests.advance
+      arguments:
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: gatehouse.pass-through-gate
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: seek-passage
+      - kind: 3
+        booleanValue: 0
+        integerValue: 0
+        floatValue: 0
+        stringValue: present-permit
 --- !u!4 &2084600135
 Transform:
   m_ObjectHideFlags: 0

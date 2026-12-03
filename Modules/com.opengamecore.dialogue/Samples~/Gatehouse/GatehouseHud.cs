@@ -16,6 +16,7 @@ namespace OpenGameCore.Samples
 
         private Label outcome;
         private Label loadStatus;
+        private Label questProgress;
         private Button loadOutcome;
         private Button findPermit;
         private bool inventoryAvailable;
@@ -28,6 +29,13 @@ namespace OpenGameCore.Samples
             loadStatus = document.rootVisualElement.Q<Label>("load-status");
             loadOutcome = document.rootVisualElement.Q<Button>("load-outcome");
             findPermit = document.rootVisualElement.Q<Button>("find-permit");
+            VisualElement quest = document.rootVisualElement.Q("gatehouse-quest");
+            if (quest != null)
+            {
+                bool showQuest = GatehouseQuest.IsInstalled;
+                quest.style.display = showQuest ? DisplayStyle.Flex : DisplayStyle.None;
+                questProgress = showQuest ? quest.Q<Label>("gatehouse-quest-progress") : null;
+            }
 
             bool canLoad = RuleRegistry.Runtime.TryGet("saves.load-slot", RuleBlockKind.Action, out _);
             loadOutcome.SetEnabled(canLoad);
@@ -65,14 +73,22 @@ namespace OpenGameCore.Samples
             if (context == null || outcome == null)
                 return;
 
+            if (questProgress != null)
+            {
+                string progress = GatehouseQuest.Describe(context);
+                if (!string.Equals(questProgress.text, progress, StringComparison.Ordinal))
+                    questProgress.text = progress;
+            }
+
             if (inventoryAvailable && findPermit != null)
             {
                 bool hasPermit = PlayerHasPermit();
-                if (findPermit.enabledSelf == hasPermit)
-                {
-                    findPermit.SetEnabled(!hasPermit);
-                    findPermit.text = hasPermit ? "Travel permit found" : "Search for the travel permit";
-                }
+                bool canFind = !hasPermit && GatehouseQuest.CanResolve(context);
+                if (findPermit.enabledSelf != canFind)
+                    findPermit.SetEnabled(canFind);
+                string permitLabel = hasPermit ? "Travel permit found" : "Search for the travel permit";
+                if (!string.Equals(findPermit.text, permitLabel, StringComparison.Ordinal))
+                    findPermit.text = permitLabel;
             }
 
             string value = context.Variables.TryGet("gate.outcome", out VariableValue result) ? result.Text : "Unresolved";
@@ -85,7 +101,7 @@ namespace OpenGameCore.Samples
 
         private void FindPermit()
         {
-            if (context != null && !PlayerHasPermit())
+            if (GatehouseQuest.CanResolve(context) && !PlayerHasPermit())
                 context.RaiseSignal("gate.find-permit");
         }
 

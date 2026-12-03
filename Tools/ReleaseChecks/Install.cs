@@ -65,8 +65,10 @@ public static class ReleaseCheckInstall
                 string[] selection = root.Query<Toggle>().ToList().Where(toggle => toggle.value)
                     .Select(toggle => Prefix + toggle.label.ToLowerInvariant()).ToArray();
                 string[] required = { Prefix + "dialogue", Prefix + "saves", Prefix + "combat", Prefix + "inventory" };
-                if (required.Except(selection).Any() || (!Upgrading && new Version(core.version.Split('-')[0]) >= new Version(0, 4)
-                    && !selection.Contains(Prefix + "ai")))
+                var version = new Version(core.version.Split('-')[0]);
+                if (required.Except(selection).Any() || (!Upgrading
+                    && ((version >= new Version(0, 4) && !selection.Contains(Prefix + "ai"))
+                        || (version >= new Version(0, 6) && !selection.Contains(Prefix + "quests")))))
                     throw new InvalidOperationException("Setup did not select the expected modules.");
 
                 if (Upgrading)

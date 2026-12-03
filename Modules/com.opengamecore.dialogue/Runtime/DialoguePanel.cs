@@ -13,6 +13,7 @@ namespace OpenGameCore.Dialogue
         [SerializeField] private string startLabel = "Start dialogue";
 
         private VisualElement panel;
+        private Button close;
         private readonly List<(DialogueChoice Choice, Button Button)> choiceButtons = new();
 
         private void OnEnable()
@@ -42,6 +43,7 @@ namespace OpenGameCore.Dialogue
 
             panel?.RemoveFromHierarchy();
             panel = null;
+            close = null;
             choiceButtons.Clear();
         }
 
@@ -49,6 +51,7 @@ namespace OpenGameCore.Dialogue
         {
             panel.Clear();
             choiceButtons.Clear();
+            close = null;
             DialogueNode node = runner.CurrentNode;
             if (node == null)
             {
@@ -71,22 +74,30 @@ namespace OpenGameCore.Dialogue
                 choiceButtons.Add((choice, button));
             }
 
+            close = AddButton("Close", runner.End);
             Update();
-            if (node.Choices.Count == 0)
-                AddButton("Close", runner.End);
         }
 
         private void Update()
         {
+            if (close == null)
+                return;
+
+            bool hasChoice = false;
             foreach (var (choice, button) in choiceButtons)
             {
                 bool available = runner.IsAvailable(choice);
+                hasChoice |= available;
                 if (button.enabledSelf == available)
                     continue;
 
                 button.SetEnabled(available);
                 button.text = available ? choice.Text : $"{choice.Text} (unavailable)";
             }
+
+            DisplayStyle display = hasChoice ? DisplayStyle.None : DisplayStyle.Flex;
+            if (close.style.display.value != display)
+                close.style.display = display;
         }
 
         private Button AddButton(string text, System.Action clicked)

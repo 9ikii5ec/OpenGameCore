@@ -77,6 +77,22 @@
     margin-bottom: 18px;
 }
 
+.gatehouse-quest {
+    margin-bottom: 14px;
+    padding-left: 12px;
+    border-left-width: 2px;
+    border-left-color: rgb(172, 194, 178);
+}
+
+.gatehouse-quest-title {
+    -unity-font-style: bold;
+}
+
+.gatehouse-quest-progress {
+    color: rgb(172, 194, 178);
+    white-space: normal;
+}
+
 .gatehouse-watch {
     margin-bottom: 16px;
 }

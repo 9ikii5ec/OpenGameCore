@@ -5,7 +5,7 @@ OpenGameCore is a modular gameplay toolkit for Unity 6.3. Use named signals, con
 ## Get started
 
 1. Clone this repository and open it in Unity `6000.3.22f1`. The project includes the Base package.
-2. Open **Tools → Game Core → Setup**. Pick **Base only**, **Story** (Dialogue and Saves), **2D Action** (Combat and AI), or **RPG** (all five optional modules). You can edit the selection before clicking **Apply**.
+2. Open **Tools → Game Core → Setup**. Pick **Base only**, **Story** (Dialogue, Quests, and Saves), **2D Action** (Combat and AI), or **RPG** (all optional modules). You can edit the selection before clicking **Apply**.
 3. Add a **Game Context** and a **Rule Runner** to a GameObject. Assign the context in the runner. Runners that share a context share its variables and signals.
 
 In the checkout, Setup installs the local UPM packages from `Modules/`. Removing a module removes its package dependency from the Unity project. Its source stays in the checkout for reinstallation. For Git distribution in a separate Unity project, add Base from `https://github.com/9ikii5ec/OpenGameCore.git?path=/Packages/com.opengamecore.base#<tag-or-commit>` after the chosen revision has been published. Setup resolves the optional packages from the same commit.
@@ -24,6 +24,7 @@ Enter Play Mode. In **Game Context**, set **Signal** to `choice.accept` and clic
 | **Dialogue** | Branching conversations, a UI Toolkit dialogue panel, choice signals, and **Start dialogue** and **End dialogue** actions |
 | **Saves** | Save and load variables and `ISaveParticipant` components on the Game Context in a named slot under `Application.persistentDataPath/OpenGameCore/Saves`. Existing variable-only saves load in 0.3. |
 | **Inventory** | Stackable items with stable IDs and **Initialize bag**, **Has item**, **Give item**, and **Take item** rule blocks. |
+| **Quests** | A journal of quest stages and outcomes, with rule blocks and optional slot persistence. |
 | **Combat** | Health, initialize health, apply damage, match target tag, and emit a signal when a 2D or 3D trigger is entered. Add **Contact Signal** to the trigger object and **Health** to the target. A rule triggered by `combat.contact` can check **Target tag equals** and run **Apply damage**. |
 | **AI** | Waypoint patrol, proximity detection, return to route, and rule blocks for starting a patrol or checking its state |
 
@@ -35,7 +36,9 @@ Conditions must all pass before actions run in order. The runner stops on the fi
 2. Open `Gatehouse.unity` in the imported sample folder under `Assets/Samples/OpenGameCore Dialogue/` and enter Play Mode. When reimporting, replace any earlier Gatehouse import so the project has one copy of the sample assembly.
 3. Choose **Speak to the guard**. **Search for the travel permit** unlocks the peaceful choice and saves the item when Saves is installed. You can also challenge the guard and strike. Restart Play Mode and use **Load saved state** to recover the permit, the available choice, and the last outcome from the `gatehouse-demo` slot.
 
-Apply **Story** to use Dialogue and Saves. The peaceful choice is immediately available without Inventory, and the battle choice needs Combat. Keep Inventory checked if you want the permit requirement without combat. Saving with Inventory removed retains its data in the slot for the next time Inventory is installed.
+Apply **Story** to use Dialogue, Quests, and Saves. The peaceful choice is immediately available without Inventory, and the battle choice needs Combat. Keep Inventory checked if you want the permit requirement without combat. Saving with Inventory removed retains its data in the slot for the next time Inventory is installed.
+
+With Quests installed, **Pass through the gate** tracks the permit and the ending. Showing the permit or defeating the guard completes the quest and saves its outcome when Saves is available. Load the slot after restarting the scene to see the quest's saved stage or ending. Each playthrough ends with one outcome. Restart the scene for another route. The manual dialogue and combat routes remain playable if you remove Quests.
 
 The watch controls demonstrate what happens when the guard spots a visitor. **Approach** starts the conversation, **Step away** lets the guard return to patrol, and **Charge** sends the same detection signal down a combat rule. Turning off AI hides these controls. **Speak to the guard** and the conversation's combat choice still work with their respective modules installed.
 
@@ -51,6 +54,10 @@ Add **Patrol Agent** to a GameObject. Assign the **Game Context** and a target T
 
 Each state transition sends a named Base signal with the guard as its target. Use `ai.detected` on entering Alert, `ai.lost-target` on starting the return, and `ai.patrol-resumed` on reaching the route. **AI / Start patrol** sets up a straight-line route on the rule target and tracks the active GameObject tagged `Player`. **AI / Patrol state equals** checks `Patrolling`, `Alert`, or `Returning`.
 
+### Track a quest with Quests and Base
+
+Use **Quests / Start quest** on a rule trigger with a stable quest ID and its initial stage ID. **Advance quest** takes the expected current stage and the next stage. **Complete quest** records an outcome ID. The conditions **Is active**, **Stage equals**, and **Outcome equals** can drive dialogue choices, objectives, or other actions. The normal slot actions save the journal through `ISaveParticipant`. Run the quest's start rule before loading a slot so the journal is present. Starting the same quest again keeps its saved progress.
+
 ## Add a module or integration
 
 Give each module its own UPM package and assembly definition. Declare Base as a dependency and communicate with other systems through Base contracts or signals. Implement `IRuleBlockProvider` to expose blocks in the Inspector, then register the same provider with `RuleRegistry.Runtime` in an `AfterAssembliesLoaded` runtime initializer. Use `AlwaysLinkAssembly` so Unity can discover that initializer in a player build. Give every block a stable, namespaced ID and keep its serialized argument order stable.
@@ -64,8 +71,8 @@ Commit source files, Unity `.meta` files, both project package manifests, and th
 Run the release check from PowerShell 7 with Git, Unity CLI, and the project’s Unity Editor installed.
 
 ```powershell
-pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.4.0
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.5.0
 pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Revision v0.5.0
 ```
 
-The second command is for the published 0.5 tag once available. It first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
+The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. When Quests is installed, the check also verifies the gate quest's active stage and both saved endings. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
