@@ -1,0 +1,9 @@
+{
+  "name": "OpenGameCore.ReleaseChecks",
+  "references": [
+    "OpenGameCore.Base"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -10,7 +10,7 @@ OpenGameCore is a modular gameplay toolkit for Unity 6.3. Use named signals, con
 
 In the checkout, Setup installs the local UPM packages from `Modules/`. Removing a module removes its package dependency from the Unity project. Its source stays in the checkout for reinstallation. For Git distribution in a separate Unity project, add Base from `https://github.com/9ikii5ec/OpenGameCore.git?path=/Packages/com.opengamecore.base#<tag-or-commit>` after the chosen revision has been published. Setup resolves the optional packages from the same commit.
 
-When updating an existing Git installation, update Base and reinstall the selected OpenGameCore modules through Setup to use their matching revisions.
+To update an existing Git installation, change the Base Git URL to the desired tag in the Unity Package Manager, then open **Tools → Game Core → Setup**. Starting with 0.5, Setup previews the updates for selected, directly installed modules from the official OpenGameCore repository. **Apply** moves those modules to the Base revision in one operation. Your module selection and save files are kept. Embedded, local, and third-party packages keep their configured sources. Setup in 0.4 and earlier uses the remove-and-reinstall workflow.
 
 ## Make a rule
 
@@ -32,7 +32,7 @@ Conditions must all pass before actions run in order. The runner stops on the fi
 ## Play the Gatehouse sample
 
 1. Apply the **RPG** preset, then open **Window → Package Management → Package Manager**. On the **OpenGameCore Dialogue** package, import **Gatehouse** from the **Samples** tab.
-2. Open `Assets/Samples/OpenGameCore Dialogue/0.4.0/Gatehouse/Gatehouse.unity` and enter Play Mode. When reimporting, replace any earlier Gatehouse import so the project has one copy of the sample assembly.
+2. Open `Gatehouse.unity` in the imported sample folder under `Assets/Samples/OpenGameCore Dialogue/` and enter Play Mode. When reimporting, replace any earlier Gatehouse import so the project has one copy of the sample assembly.
 3. Choose **Speak to the guard**. **Search for the travel permit** unlocks the peaceful choice and saves the item when Saves is installed. You can also challenge the guard and strike. Restart Play Mode and use **Load saved state** to recover the permit, the available choice, and the last outcome from the `gatehouse-demo` slot.
 
 Apply **Story** to use Dialogue and Saves. The peaceful choice is immediately available without Inventory, and the battle choice needs Combat. Keep Inventory checked if you want the permit requirement without combat. Saving with Inventory removed retains its data in the slot for the next time Inventory is installed.
@@ -58,3 +58,14 @@ Give each module its own UPM package and assembly definition. Declare Base as a 
 Keep third-party library references in the package that uses them. Declare registry dependencies in that package's `package.json` and pin Git dependencies in the project's `Packages/manifest.json`. A VContainer integration can reuse a compatible installation or offer installation through UPM. A DOTween integration can guide users through the vendor's import and setup before enabling its rule blocks. Removing an integration leaves third-party packages available to the rest of the project.
 
 Commit source files, Unity `.meta` files, both project package manifests, and the code for integrations. Keep locally imported vendor assets, generated files, and personal editor settings out of the public repository. Use focused commits with a short subject and a body that explains the change.
+
+## Verify a release
+
+Run the release check from PowerShell 7 with Git, Unity CLI, and the project’s Unity Editor installed.
+
+```powershell
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.4.0
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Revision v0.5.0
+```
+
+The second command is for the published 0.5 tag once available. It first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
