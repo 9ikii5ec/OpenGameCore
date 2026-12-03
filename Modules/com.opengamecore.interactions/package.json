@@ -1,0 +1,10 @@
+{
+  "name": "com.opengamecore.interactions",
+  "version": "0.8.0",
+  "displayName": "OpenGameCore Interactions",
+  "description": "Proximity-based scene interactions that emit gameplay signals.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.opengamecore.base": "0.8.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Interactions",
+  "rootNamespace": "OpenGameCore.Interactions",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}
