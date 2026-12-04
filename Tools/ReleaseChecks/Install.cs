@@ -182,7 +182,7 @@ public static class ReleaseCheckInstall
         Debug.Log($"OGC_RELEASE_QUEST_AUTHORING_PASS: {checks} invalid IDs detected in Edit Mode.");
     }
 
-    private static bool TryGetSetup(out EditorWindow window, out Type type)
+    internal static bool TryGetSetup(out EditorWindow window, out Type type)
     {
         type = Type.GetType("OpenGameCore.Editor.SetupWindow, OpenGameCore.Base.Editor", true);
         window = EditorWindow.GetWindow(type);
@@ -192,10 +192,10 @@ public static class ReleaseCheckInstall
         return root.Query<Button>().ToList().Single(button => button.text == "Refresh").enabledSelf;
     }
 
-    private static void SelectPreset(EditorWindow window, Type type, string preset) =>
+    internal static void SelectPreset(EditorWindow window, Type type, string preset) =>
         type.GetMethod("SelectPreset", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, new object[] { preset });
 
-    private static void Apply(EditorWindow window, Type type)
+    internal static void Apply(EditorWindow window, Type type)
     {
         if (!window.rootVisualElement.Query<Button>().ToList().Single(button => button.text == "Apply").enabledSelf)
             throw new InvalidOperationException("Setup did not enable Apply.");

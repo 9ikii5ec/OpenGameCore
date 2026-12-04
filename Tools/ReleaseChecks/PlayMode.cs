@@ -129,9 +129,9 @@ public sealed class ReleaseCheckPlayMode
                 if (phase == "restore" && Directory.Exists(previousSlots))
                 {
                     File.Copy(Path.Combine(previousSlots, "peaceful.json"), path, overwrite: true);
-                    yield return VerifyRestoredEnding(QuestPeace, "Passage granted");
+                    yield return VerifyRestoredEnding(QuestPeace, "Passage granted", hasInteractions);
                     File.Copy(Path.Combine(previousSlots, "combat.json"), path, overwrite: true);
-                    yield return VerifyRestoredEnding(QuestCombat, "Guard defeated");
+                    yield return VerifyRestoredEnding(QuestCombat, "Guard defeated", hasInteractions);
                 }
             }
 

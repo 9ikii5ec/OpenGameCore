@@ -1,0 +1,9 @@
+{
+  "name": "OpenGameCore.Action2DChecks",
+  "references": [
+    "OpenGameCore.Base",
+    "OpenGameCore.Movement",
+    "OpenGameCore.Combat",
+    "OpenGameCore.AI"
+  ]
+}

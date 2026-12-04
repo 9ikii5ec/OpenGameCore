@@ -33,7 +33,7 @@ Enter Play Mode. In **Game Context**, set **Signal** to `choice.accept` and clic
 | **Combat** | Health, damage, target tags, 2D melee attacks, and 2D/3D contact signals |
 | **AI** | World-space and XY patrols, proximity detection, return to route, and rule blocks for starting a patrol or checking its state |
 
-Conditions must all pass before actions run in order. The runner stops on the first failed action. A rule with an unavailable block pauses, and its serialized settings remain available after reinstalling the package. If you remove a package that supplied components to your scenes or prefabs, Unity shows those components as missing until the package returns.
+Conditions must all pass before actions run in order. The runner stops on the first failed action. A rule with an unavailable block pauses, and its serialized settings remain available after reinstalling the package. The inspector names the required OpenGameCore package for a missing built-in block and points to Setup. If the package is installed, check the block ID and whether it is an action or a condition. If you remove a package that supplied components to your scenes or prefabs, Unity shows those components as missing until the package returns.
 
 ## Configure movement and combat in a 2D project
 
@@ -107,3 +107,12 @@ pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Rev
 ```
 
 The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. Upgrades between versions with Quests also load the source version's active quest and both saved endings. Starting with 0.7, the check exercises the quest inspector's validation in Edit Mode. With Interactions installed, the check exercises the courtyard controls and reloads the gate after both endings. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
+
+On Windows with Unity's Windows Build Support installed, run the compatibility suite for a published tag starting with `v0.11.0`.
+
+```powershell
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.11.0 -Compatibility
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.10.0 -Revision v0.11.0
+```
+
+The compatibility suite starts with Base in an isolated project, applies each preset in Setup, then removes and restores Movement while checking a saved rule and its inspector warning. It exercises movement, patrol, and melee in Play Mode and repeats the same checks in a Windows standalone build. The separate upgrade check verifies that a source version with Interactions restores the opened gate in both saved Gatehouse endings.

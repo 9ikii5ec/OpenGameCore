@@ -1,0 +1,9 @@
+{
+  "name": "OpenGameCore.Action2DChecks.Tests",
+  "references": [
+    "OpenGameCore.Action2DChecks"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

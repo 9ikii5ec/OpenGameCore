@@ -3,12 +3,15 @@ param(
     [Parameter(Mandatory)][string]$Revision,
     [string]$FromRevision,
     [string]$EditorPath,
-    [switch]$LegacyUpgrade
+    [switch]$LegacyUpgrade,
+    [switch]$Compatibility
 )
 
 $ErrorActionPreference = 'Stop'
 $repository = 'https://github.com/9ikii5ec/OpenGameCore.git'
 if ($LegacyUpgrade -and -not $FromRevision) { throw 'LegacyUpgrade requires FromRevision.' }
+if ($Compatibility -and $FromRevision) { throw 'Run Compatibility and FromRevision separately.' }
+if ($Compatibility -and -not $IsWindows) { throw 'Compatibility builds and runs a Windows standalone player.' }
 $env:OGC_CHECK_LEGACY = if ($LegacyUpgrade) { '1' } else { '0' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $versionLine = Get-Content -LiteralPath (Join-Path $root 'ProjectSettings/ProjectVersion.txt') -TotalCount 1
@@ -28,7 +31,11 @@ $testsDirectory = Join-Path $project 'Assets/Tests'
 $settingsDirectory = Join-Path $project 'ProjectSettings'
 New-Item -ItemType Directory -Force $packageDirectory,$editorDirectory,$testsDirectory,$settingsDirectory | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.cs') -Destination $editorDirectory
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PlayMode.cs'),(Join-Path $PSScriptRoot 'PlayMode.asmdef') -Destination $testsDirectory
+if ($Compatibility) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Compatibility.cs') -Destination $editorDirectory
+} else {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PlayMode.cs'),(Join-Path $PSScriptRoot 'PlayMode.asmdef') -Destination $testsDirectory
+}
 Copy-Item -LiteralPath (Join-Path $root 'ProjectSettings/ProjectVersion.txt') -Destination $settingsDirectory
 $manifest = Join-Path $packageDirectory 'manifest.json'
 $env:UNITY_NO_UPDATE_CHECK = '1'
@@ -43,7 +50,7 @@ function Resolve-ReleaseCommit([string]$reference) {
     return ($tag -split '\s+')[0]
 }
 
-function Invoke-CheckPhase([string]$reference, [string]$phase) {
+function Set-CheckRevision([string]$reference, [string]$phase) {
     $env:OGC_CHECK_PHASE = $phase
     $env:OGC_CHECK_COMMIT = Resolve-ReleaseCommit $reference
     if (Test-Path -LiteralPath $manifest) {
@@ -58,36 +65,66 @@ function Invoke-CheckPhase([string]$reference, [string]$phase) {
     }
     $configuration.dependencies['com.opengamecore.base'] = "${repository}?path=/Packages/com.opengamecore.base#$reference"
     $configuration | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifest -Encoding utf8
+}
 
-    $installLog = Join-Path $run "$phase-install.log"
-    $arguments = @('-batchmode', '-nographics', '-projectPath', ('"' + $project + '"'),
-        '-executeMethod', 'ReleaseCheckInstall.Run', '-logFile', ('"' + $installLog + '"'))
-    $startOptions = @{ FilePath = $EditorPath; ArgumentList = $arguments; PassThru = $true }
+function Start-CheckedProcess([string]$file, [string[]]$arguments, [int]$timeoutSeconds, [string]$log, [string]$marker) {
+    $startOptions = @{ FilePath = $file; ArgumentList = $arguments; PassThru = $true }
     if ($IsWindows) { $startOptions.WindowStyle = 'Hidden' }
-    $unityEditor = Start-Process @startOptions
-    if (-not $unityEditor.WaitForExit(180000)) {
-        $unityEditor.Kill()
-        $unityEditor.WaitForExit()
-        throw "Setup timed out. See $installLog"
+    $process = Start-Process @startOptions
+    if (-not $process.WaitForExit($timeoutSeconds * 1000)) {
+        $process.Kill()
+        $process.WaitForExit()
+        throw "Unity timed out. See $log"
     }
-    if ($unityEditor.ExitCode -ne 0) { throw "Setup failed. See $installLog" }
-    $pass = Select-String -LiteralPath $installLog -SimpleMatch 'OGC_RELEASE_INSTALL_PASS' | Select-Object -Last 1
-    if (-not $pass) { throw "Unity did not confirm the package installation. See $installLog" }
+    if ($process.ExitCode -ne 0) { throw "Unity exited with code $($process.ExitCode). See $log" }
+    $pass = Select-String -LiteralPath $log -SimpleMatch $marker | Select-Object -Last 1
+    if (-not $pass) { throw "Unity did not confirm $marker. See $log" }
     Write-Output $pass.Line
+}
 
+function Invoke-CheckEditor([string]$method, [string]$log, [string]$marker, [int]$timeoutSeconds, [switch]$Quit) {
+    $arguments = @('-batchmode', '-nographics', '-projectPath', ('"' + $project + '"'),
+        '-executeMethod', $method, '-logFile', ('"' + $log + '"'))
+    if ($Quit) { $arguments += '-quit' }
+    Start-CheckedProcess $EditorPath $arguments $timeoutSeconds $log $marker
+}
+
+function Invoke-CheckPlayMode([string]$phase, [int]$expectedTests) {
     $report = Join-Path $run "$phase-playmode.xml"
     $testLog = Join-Path $run "$phase-playmode.log"
     unity test $project --editor-version $editorVersion --mode PlayMode --output $report --report-format junit --timeout 150 *> $testLog
     if ($LASTEXITCODE) { throw "Play Mode verification failed. See $report and $testLog" }
     [xml]$result = Get-Content -LiteralPath $report -Raw
-    $suite = $result.SelectSingleNode('//testsuite')
-    if (-not $suite -or $suite.failures -ne '0' -or [int]$suite.tests -ne 1) {
-        throw "Unity did not report a passing Play Mode test. See $report"
+    if ($result.SelectNodes('//testcase').Count -ne $expectedTests -or
+        $result.SelectNodes('//failure | //error | //skipped').Count -ne 0) {
+        throw "Unity did not report $expectedTests passing Play Mode tests. See $report"
     }
     Write-Output "Play Mode passed ($phase). Reports: $run"
 }
 
-if ($FromRevision) {
+function Invoke-CheckPhase([string]$reference, [string]$phase) {
+    Set-CheckRevision $reference $phase
+    Invoke-CheckEditor 'ReleaseCheckInstall.Run' (Join-Path $run "$phase-install.log") 'OGC_RELEASE_INSTALL_PASS' 180
+    Invoke-CheckPlayMode $phase 1
+}
+
+if ($Compatibility) {
+    Set-CheckRevision $Revision 'compatibility'
+    $setupLog = Join-Path $run 'compatibility-install.log'
+    Invoke-CheckEditor 'ReleaseCheckCompatibility.Run' $setupLog 'OGC_COMPAT_INSTALL_PASS' 300
+    Select-String -LiteralPath $setupLog -SimpleMatch 'OGC_COMPAT_CONFIGURATION_PASS' |
+        ForEach-Object { Write-Output $_.Line }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Action2D/Runtime') -Destination (Join-Path $project 'Assets/Action2DChecks') -Recurse
+    Copy-Item -Path (Join-Path $PSScriptRoot 'Action2D/Tests/*') -Destination $testsDirectory
+    Invoke-CheckPlayMode 'action-2d' 3
+
+    $env:OGC_CHECK_PLAYER = Join-Path $project 'CompatibilityPlayer/OpenGameCoreCheck.exe'
+    Invoke-CheckEditor 'ReleaseCheckCompatibility.BuildPlayer' (Join-Path $run 'player-build.log') 'OGC_COMPAT_BUILD_PASS' 360 -Quit
+    $playerLog = Join-Path $run 'player.log'
+    $playerArguments = @('-batchmode', '-nographics', '-logFile', ('"' + $playerLog + '"'))
+    Start-CheckedProcess $env:OGC_CHECK_PLAYER $playerArguments 60 $playerLog 'OGC_COMPAT_PLAYER_PASS'
+    Write-Output "Standalone player passed. Reports: $run"
+} elseif ($FromRevision) {
     Invoke-CheckPhase $FromRevision 'seed'
     Invoke-CheckPhase $Revision 'restore'
 } else {

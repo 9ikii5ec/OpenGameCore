@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace OpenGameCore.Editor
 {
@@ -64,7 +65,7 @@ namespace OpenGameCore.Editor
             if (string.IsNullOrEmpty(id))
                 return "Select a rule block.";
             if (!Registry.Value.TryGet(id, kind, out RuleBlockDefinition definition))
-                return $"Block '{id}' is unavailable. Its settings are retained.";
+                return UnavailableBlockIssue(id, kind);
 
             SerializedProperty arguments = block.FindPropertyRelative("arguments");
             if (arguments.arraySize != definition.Parameters.Count)
@@ -78,6 +79,24 @@ namespace OpenGameCore.Editor
             }
 
             return ExtensionFor(id)?.Validate(block);
+        }
+
+        private static string UnavailableBlockIssue(string id, RuleBlockKind kind)
+        {
+            string message = $"Block '{id}' is unavailable. Its settings are retained.";
+            RuleBlockKind otherKind = kind == RuleBlockKind.Action ? RuleBlockKind.Condition : RuleBlockKind.Action;
+            if (Registry.Value.TryGet(id, otherKind, out _))
+                return message + (otherKind == RuleBlockKind.Action
+                    ? " It is registered as an action."
+                    : " It is registered as a condition.");
+
+            GameCoreModule module = ModuleCatalog.FindBlockModule(id);
+            if (module == null)
+                return message;
+
+            return PackageInfo.GetAllRegisteredPackages().Any(package => package.name == module.PackageName)
+                ? $"{message} Check the block ID in OpenGameCore {module.Name} ({module.PackageName})."
+                : $"{message} Install OpenGameCore {module.Name} ({module.PackageName}) in Tools → Game Core → Setup.";
         }
 
         public static void DrawList(SerializedProperty blocks, RuleBlockKind kind)

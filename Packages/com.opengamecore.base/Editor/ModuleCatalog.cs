@@ -8,13 +8,20 @@ namespace OpenGameCore.Editor
     internal sealed class GameCoreModule
     {
         public string Name { get; }
+        public string BlockPrefix { get; }
         public string PackageName { get; }
         public string Description { get; }
         public IReadOnlyList<string> Presets { get; }
 
         public GameCoreModule(string name, string suffix, string description, params string[] presets)
+            : this(name, suffix, description, providesRuleBlocks: true, presets)
+        {
+        }
+
+        public GameCoreModule(string name, string suffix, string description, bool providesRuleBlocks, params string[] presets)
         {
             Name = name;
+            BlockPrefix = providesRuleBlocks ? suffix + "." : null;
             PackageName = $"com.opengamecore.{suffix}";
             Description = description;
             Presets = presets;
@@ -33,10 +40,22 @@ namespace OpenGameCore.Editor
             new GameCoreModule("Interactions", "interactions", "Nearby scene objects, interaction prompts, and gameplay signals.", "RPG"),
             new GameCoreModule("Inventory", "inventory", "Stackable items, inventory rule blocks, and slot persistence.", "RPG"),
             new GameCoreModule("Movement", "movement", "Top-down 2D movement with Rigidbody2D.", "2D Action", "RPG"),
-            new GameCoreModule("Input", "input", "Optional Unity Input System bindings for gameplay events and signals."),
+            new GameCoreModule("Input", "input", "Optional Unity Input System bindings for gameplay events and signals.",
+                providesRuleBlocks: false),
             new GameCoreModule("AI", "ai", "Waypoint patrols, proximity detection, and gameplay signals.", "2D Action", "RPG"),
             new GameCoreModule("Combat", "combat", "Health, damage rules, and 2D/3D contact signals.", "2D Action", "RPG")
         };
+
+        internal static GameCoreModule FindBlockModule(string blockId)
+        {
+            foreach (GameCoreModule module in Modules)
+            {
+                if (module.BlockPrefix != null && blockId.StartsWith(module.BlockPrefix, StringComparison.Ordinal))
+                    return module;
+            }
+
+            return null;
+        }
 
         internal static string GetInstallIdentifier(GameCoreModule module)
         {
