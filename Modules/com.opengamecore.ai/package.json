@@ -1,11 +1,11 @@
 {
   "name": "com.opengamecore.ai",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "displayName": "OpenGameCore AI",
   "description": "Waypoint patrols, proximity detection, and gameplay signals.",
   "unity": "6000.3",
   "dependencies": {
-    "com.opengamecore.base": "0.9.0",
+    "com.opengamecore.base": "0.10.0",
     "com.unity.modules.physics2d": "1.0.0"
   }
 }

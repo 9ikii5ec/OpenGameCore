@@ -1,0 +1,11 @@
+{
+  "name": "com.opengamecore.input",
+  "version": "0.10.0",
+  "displayName": "OpenGameCore Input",
+  "description": "Inspector bindings from Unity Input System actions to gameplay events and signals.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.opengamecore.base": "0.10.0",
+    "com.unity.inputsystem": "1.20.0"
+  }
+}

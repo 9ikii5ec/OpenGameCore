@@ -1,0 +1,8 @@
+{
+  "name": "OpenGameCore.Input",
+  "rootNamespace": "OpenGameCore.Input",
+  "references": [
+    "OpenGameCore.Base",
+    "Unity.InputSystem"
+  ]
+}

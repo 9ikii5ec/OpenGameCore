@@ -33,6 +33,7 @@ namespace OpenGameCore.Editor
             new GameCoreModule("Interactions", "interactions", "Nearby scene objects, interaction prompts, and gameplay signals.", "RPG"),
             new GameCoreModule("Inventory", "inventory", "Stackable items, inventory rule blocks, and slot persistence.", "RPG"),
             new GameCoreModule("Movement", "movement", "Top-down 2D movement with Rigidbody2D.", "2D Action", "RPG"),
+            new GameCoreModule("Input", "input", "Optional Unity Input System bindings for gameplay events and signals."),
             new GameCoreModule("AI", "ai", "Waypoint patrols, proximity detection, and gameplay signals.", "2D Action", "RPG"),
             new GameCoreModule("Combat", "combat", "Health, damage rules, and 2D/3D contact signals.", "2D Action", "RPG")
         };
