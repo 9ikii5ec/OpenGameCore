@@ -5,7 +5,7 @@ OpenGameCore is a modular gameplay toolkit for Unity 6.3. Use named signals, con
 ## Get started
 
 1. Clone this repository and open it in Unity `6000.3.22f1`. The project includes the Base package.
-2. Open **Tools → Game Core → Setup**. Pick **Base only**, **Story** (Dialogue, Quests, and Saves), **2D Action** (Combat and AI), or **RPG** (all optional modules). You can edit the selection before clicking **Apply**.
+2. Open **Tools → Game Core → Setup**. Pick **Base only**, **Story** (Dialogue, Quests, and Saves), **2D Action** (Movement, Combat, and AI), or **RPG** (all optional modules). You can edit the selection before clicking **Apply**.
 3. Add a **Game Context** and a **Rule Runner** to a GameObject. Assign the context in the runner. Runners that share a context share its variables and signals.
 
 In the checkout, Setup installs the local UPM packages from `Modules/`. Removing a module removes its package dependency from the Unity project. Its source stays in the checkout for reinstallation. For Git distribution in a separate Unity project, add Base from `https://github.com/9ikii5ec/OpenGameCore.git?path=/Packages/com.opengamecore.base#<tag-or-commit>` after the chosen revision has been published. Setup resolves the optional packages from the same commit.
@@ -26,10 +26,18 @@ Enter Play Mode. In **Game Context**, set **Signal** to `choice.accept` and clic
 | **Inventory** | Stackable items with stable IDs and **Initialize bag**, **Has item**, **Give item**, and **Take item** rule blocks. |
 | **Quests** | A journal of quest stages and outcomes, with rule blocks and optional slot persistence. |
 | **Interactions** | Nearby targets, prompts, and named signals for interacting with scene objects. |
-| **Combat** | Health, initialize health, apply damage, match target tag, and emit a signal when a 2D or 3D trigger is entered. Add **Contact Signal** to the trigger object and **Health** to the target. A rule triggered by `combat.contact` can check **Target tag equals** and run **Apply damage**. |
-| **AI** | Waypoint patrol, proximity detection, return to route, and rule blocks for starting a patrol or checking its state |
+| **Movement** | Top-down movement with `Rigidbody2D`, facing direction, and a rule action for setting movement input |
+| **Combat** | Health, damage, target tags, 2D melee attacks, and 2D/3D contact signals |
+| **AI** | World-space and XY patrols, proximity detection, return to route, and rule blocks for starting a patrol or checking its state |
 
 Conditions must all pass before actions run in order. The runner stops on the first failed action. A rule with an unavailable block pauses, and its serialized settings remain available after reinstalling the package. If you remove a package that supplied components to your scenes or prefabs, Unity shows those components as missing until the package returns.
+
+## Configure movement and combat in a 2D project
+
+- Add **Top Down Motor 2D** to the player. Use a dynamic `Rigidbody2D` with zero gravity and a `Collider2D` for collisions. Feed movement from your controller through `SetMoveInput(Vector2)` or use **Movement / Set 2D input** on a rule targeting the player. Send zero when input ends. `Facing` gives the last nonzero direction.
+- Add **Melee Attack 2D** to the attacker and assign the **Game Context**. Configure reach, hit radius, cooldown, and target layers. Give each damageable object **Health** and a `Collider2D` on the same object or a child. Call `SetAim(Vector2)` and `Attack()` from your input code, or use **Combat / Request melee attack 2D** on a rule targeting the attacker. Zero aim uses the last direction.
+- An attack picks one target per swing and raises `combat.attack-hit` with that object's **Health** GameObject as the rule target. Add **Combat / Apply damage** to a rule listening for that signal on the same Game Context. For contact damage, use **Contact Signal** and a rule listening for `combat.contact`.
+- Use **Patrol Agent** with **Plane** set to **XY**, or use **AI / Start patrol 2D** on a rule targeting the agent. XY mode ignores Z for detection and supports movement with a kinematic `Rigidbody2D`.
 
 ## Play the Gatehouse sample
 

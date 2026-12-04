@@ -16,14 +16,20 @@ namespace OpenGameCore.AI
                     && Enum.TryParse(block.GetArgument(0).Text, ignoreCase: true, out PatrolState expected)
                     && agent.State == expected,
                 new RuleParameter("State", VariableValue.From(nameof(PatrolState.Patrolling))));
-            registry.RegisterAction("ai.start-patrol", "AI / Start patrol", StartPatrol,
+            RuleParameter[] patrolParameters =
+            {
                 new RuleParameter("Distance", VariableValue.From(4f)),
                 new RuleParameter("Speed", VariableValue.From(2f)),
                 new RuleParameter("Detection range", VariableValue.From(1.5f)),
-                new RuleParameter("Alert delay", VariableValue.From(1f)));
+                new RuleParameter("Alert delay", VariableValue.From(1f))
+            };
+            registry.RegisterAction("ai.start-patrol", "AI / Start patrol",
+                (context, block) => StartPatrol(context, block, PatrolPlane.World), patrolParameters);
+            registry.RegisterAction("ai.start-patrol-2d", "AI / Start patrol 2D",
+                (context, block) => StartPatrol(context, block, PatrolPlane.XY), patrolParameters);
         }
 
-        private static bool StartPatrol(RuleContext context, RuleBlock block)
+        private static bool StartPatrol(RuleContext context, RuleBlock block, PatrolPlane plane)
         {
             if (context.Game == null || context.Target == null)
                 return false;
@@ -41,7 +47,7 @@ namespace OpenGameCore.AI
 
             if (!context.Target.TryGetComponent(out PatrolAgent agent))
                 agent = context.Target.AddComponent<PatrolAgent>();
-            agent.ConfigureLine(context.Game, player.transform, distance, speed, range, delay);
+            agent.ConfigureLine(context.Game, player.transform, distance, speed, range, delay, plane);
             agent.enabled = true;
             return true;
         }

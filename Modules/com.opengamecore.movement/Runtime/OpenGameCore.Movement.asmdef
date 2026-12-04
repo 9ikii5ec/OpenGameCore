@@ -1,0 +1,7 @@
+{
+  "name": "OpenGameCore.Movement",
+  "rootNamespace": "OpenGameCore.Movement",
+  "references": [
+    "OpenGameCore.Base"
+  ]
+}

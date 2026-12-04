@@ -9,6 +9,12 @@ namespace OpenGameCore.AI
         Returning
     }
 
+    public enum PatrolPlane
+    {
+        World,
+        XY
+    }
+
     [DisallowMultipleComponent]
     [AddComponentMenu("OpenGameCore/AI/Patrol Agent")]
     public sealed class PatrolAgent : MonoBehaviour
@@ -19,6 +25,7 @@ namespace OpenGameCore.AI
 
         [SerializeField] private GameContext context;
         [SerializeField] private Transform target;
+        [SerializeField] private PatrolPlane plane;
         [SerializeField, Tooltip("World-space offsets from the agent's starting position.")]
         private Vector3[] waypoints = { Vector3.zero, new Vector3(4f, 0f, 0f) };
         [SerializeField, Min(0f)] private float speed = 2f;
@@ -27,6 +34,7 @@ namespace OpenGameCore.AI
         [SerializeField, Min(0f)] private float alertDelay = 1f;
 
         private RuleRegistry session;
+        private Rigidbody2D body2D;
         private PatrolState state;
         private Vector3 origin;
         private int waypoint;
@@ -47,15 +55,33 @@ namespace OpenGameCore.AI
             set => target = value;
         }
 
-        private void OnEnable() => EnsureSession();
+        private void OnEnable()
+        {
+            body2D = GetComponent<Rigidbody2D>();
+            EnsureSession();
+        }
 
         private void Update()
+        {
+            if (!UsesBody2D)
+                Tick(Time.deltaTime);
+        }
+
+        private void FixedUpdate()
+        {
+            if (UsesBody2D)
+                Tick(Time.fixedDeltaTime);
+        }
+
+        private bool UsesBody2D => plane == PatrolPlane.XY && body2D != null;
+
+        private void Tick(float deltaTime)
         {
             EnsureSession();
 
             if (state == PatrolState.Alert)
             {
-                UpdateAlert(Time.deltaTime);
+                UpdateAlert(deltaTime);
                 return;
             }
 
@@ -66,7 +92,7 @@ namespace OpenGameCore.AI
                 return;
             }
 
-            if (!MoveToWaypoint(Time.deltaTime))
+            if (!MoveToWaypoint(deltaTime))
                 return;
 
             if (waypoints != null && waypoints.Length > 0)
@@ -76,10 +102,12 @@ namespace OpenGameCore.AI
         }
 
         internal void ConfigureLine(GameContext game, Transform detectionTarget, float distance, float moveSpeed,
-            float range, float delay)
+            float range, float delay, PatrolPlane patrolPlane)
         {
             context = game;
             target = detectionTarget;
+            plane = patrolPlane;
+            body2D = GetComponent<Rigidbody2D>();
             waypoints = new[] { Vector3.zero, Vector3.right * distance };
             speed = moveSpeed;
             detectionRange = range;
@@ -101,13 +129,33 @@ namespace OpenGameCore.AI
                 Transition(PatrolState.Returning, LostTargetSignal);
         }
 
-        private bool IsTargetInRange(float range) =>
-            target != null && Vector3.Distance(transform.position, target.position) <= Mathf.Max(0f, range);
+        private bool IsTargetInRange(float range)
+        {
+            if (target == null)
+                return false;
+
+            float distance = plane == PatrolPlane.XY
+                ? Vector2.Distance(UsesBody2D ? body2D.position : (Vector2)transform.position, target.position)
+                : Vector3.Distance(transform.position, target.position);
+            return distance <= Mathf.Max(0f, range);
+        }
 
         private bool MoveToWaypoint(float deltaTime)
         {
             Vector3 destination = waypoints == null || waypoints.Length == 0 ? origin : origin + waypoints[waypoint];
-            transform.position = Vector3.MoveTowards(transform.position, destination, Mathf.Max(0f, speed) * deltaTime);
+            float step = Mathf.Max(0f, speed) * deltaTime;
+            if (UsesBody2D)
+            {
+                if (body2D.position == (Vector2)destination)
+                    return true;
+                if (body2D.bodyType != RigidbodyType2D.Static)
+                    body2D.MovePosition(Vector2.MoveTowards(body2D.position, destination, step));
+                return false;
+            }
+
+            if (plane == PatrolPlane.XY)
+                destination.z = transform.position.z;
+            transform.position = Vector3.MoveTowards(transform.position, destination, step);
             return transform.position == destination;
         }
 
@@ -128,6 +176,11 @@ namespace OpenGameCore.AI
         {
             session = RuleRegistry.Runtime;
             origin = transform.position;
+            if (UsesBody2D)
+            {
+                origin.x = body2D.position.x;
+                origin.y = body2D.position.y;
+            }
             waypoint = 0;
             unseenTime = 0f;
             state = PatrolState.Patrolling;
