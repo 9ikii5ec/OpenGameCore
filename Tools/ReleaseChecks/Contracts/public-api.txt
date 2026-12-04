@@ -1,0 +1,296 @@
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | const System.String DetectedSignal = "ai.detected"
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | const System.String LostTargetSignal = "ai.lost-target"
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | const System.String PatrolResumedSignal = "ai.patrol-resumed"
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | constructor()
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | property OpenGameCore.AI.PatrolState State { get; }
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | property UnityEngine.Transform Target { get; set; }
+OpenGameCore.AI | OpenGameCore.AI.PatrolAgent | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.AI | OpenGameCore.AI.PatrolBlocks | constructor()
+OpenGameCore.AI | OpenGameCore.AI.PatrolBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.AI | OpenGameCore.AI.PatrolBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.AI | OpenGameCore.AI.PatrolPlane | const OpenGameCore.AI.PatrolPlane World = 0
+OpenGameCore.AI | OpenGameCore.AI.PatrolPlane | const OpenGameCore.AI.PatrolPlane XY = 1
+OpenGameCore.AI | OpenGameCore.AI.PatrolPlane | enum; base=System.Int32; interfaces=
+OpenGameCore.AI | OpenGameCore.AI.PatrolPlane | field System.Int32 value__
+OpenGameCore.AI | OpenGameCore.AI.PatrolState | const OpenGameCore.AI.PatrolState Alert = 1
+OpenGameCore.AI | OpenGameCore.AI.PatrolState | const OpenGameCore.AI.PatrolState Patrolling = 0
+OpenGameCore.AI | OpenGameCore.AI.PatrolState | const OpenGameCore.AI.PatrolState Returning = 2
+OpenGameCore.AI | OpenGameCore.AI.PatrolState | enum; base=System.Int32; interfaces=
+OpenGameCore.AI | OpenGameCore.AI.PatrolState | field System.Int32 value__
+OpenGameCore.Base | OpenGameCore.GameContext | constructor()
+OpenGameCore.Base | OpenGameCore.GameContext | method OpenGameCore.RuleContext CreateRuleContext(UnityEngine.GameObject target)
+OpenGameCore.Base | OpenGameCore.GameContext | method System.Void RaiseSignal(System.String signalName)
+OpenGameCore.Base | OpenGameCore.GameContext | method System.Void RaiseSignal(System.String signalName, UnityEngine.GameObject target)
+OpenGameCore.Base | OpenGameCore.GameContext | property OpenGameCore.GlobalVariables Variables { get; }
+OpenGameCore.Base | OpenGameCore.GameContext | property OpenGameCore.SignalBus Signals { get; }
+OpenGameCore.Base | OpenGameCore.GameContext | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Base | OpenGameCore.GameRule | constructor(System.String trigger, System.Collections.Generic.IEnumerable<OpenGameCore.RuleBlock> conditions, System.Collections.Generic.IEnumerable<OpenGameCore.RuleBlock> actions)
+OpenGameCore.Base | OpenGameCore.GameRule | property System.Collections.Generic.IReadOnlyList<OpenGameCore.RuleBlock> Actions { get; }
+OpenGameCore.Base | OpenGameCore.GameRule | property System.Collections.Generic.IReadOnlyList<OpenGameCore.RuleBlock> Conditions { get; }
+OpenGameCore.Base | OpenGameCore.GameRule | property System.String Trigger { get; }
+OpenGameCore.Base | OpenGameCore.GameRule | sealed class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.GameSignal | constructor(System.String name, UnityEngine.GameObject target = null)
+OpenGameCore.Base | OpenGameCore.GameSignal | property System.String Name { get; }
+OpenGameCore.Base | OpenGameCore.GameSignal | property UnityEngine.GameObject Target { get; }
+OpenGameCore.Base | OpenGameCore.GameSignal | struct; base=System.ValueType; interfaces=
+OpenGameCore.Base | OpenGameCore.GlobalVariables | constructor(System.Collections.Generic.IEnumerable<OpenGameCore.VariableEntry> defaults)
+OpenGameCore.Base | OpenGameCore.GlobalVariables | method System.Boolean TryGet(System.String key, out OpenGameCore.VariableValue value)
+OpenGameCore.Base | OpenGameCore.GlobalVariables | method System.Boolean TryRestoreState(System.String state)
+OpenGameCore.Base | OpenGameCore.GlobalVariables | method System.Boolean TrySet(System.String key, OpenGameCore.VariableValue value)
+OpenGameCore.Base | OpenGameCore.GlobalVariables | method System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<System.String, OpenGameCore.VariableValue>> GetEntries()
+OpenGameCore.Base | OpenGameCore.GlobalVariables | method System.String CaptureState()
+OpenGameCore.Base | OpenGameCore.GlobalVariables | property System.String SaveKey { get; }
+OpenGameCore.Base | OpenGameCore.GlobalVariables | sealed class; base=System.Object; interfaces=OpenGameCore.ISaveParticipant
+OpenGameCore.Base | OpenGameCore.IRuleBlockProvider | interface; base=; interfaces=
+OpenGameCore.Base | OpenGameCore.IRuleBlockProvider | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Base | OpenGameCore.ISaveParticipant | interface; base=; interfaces=
+OpenGameCore.Base | OpenGameCore.ISaveParticipant | method System.Boolean TryRestoreState(System.String state)
+OpenGameCore.Base | OpenGameCore.ISaveParticipant | method System.String CaptureState()
+OpenGameCore.Base | OpenGameCore.ISaveParticipant | property System.String SaveKey { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlock | constructor(System.String typeId, params OpenGameCore.VariableValue[] arguments)
+OpenGameCore.Base | OpenGameCore.RuleBlock | method OpenGameCore.VariableValue GetArgument(System.Int32 index)
+OpenGameCore.Base | OpenGameCore.RuleBlock | property System.Int32 ArgumentCount { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlock | property System.String TypeId { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlock | sealed class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleBlockDefinition | method System.Boolean Matches(OpenGameCore.RuleBlock block)
+OpenGameCore.Base | OpenGameCore.RuleBlockDefinition | property OpenGameCore.RuleBlockKind Kind { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlockDefinition | property System.Collections.Generic.IReadOnlyList<OpenGameCore.RuleParameter> Parameters { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlockDefinition | property System.String Id { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlockDefinition | property System.String Label { get; }
+OpenGameCore.Base | OpenGameCore.RuleBlockDefinition | sealed class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleBlockKind | const OpenGameCore.RuleBlockKind Action = 1
+OpenGameCore.Base | OpenGameCore.RuleBlockKind | const OpenGameCore.RuleBlockKind Condition = 0
+OpenGameCore.Base | OpenGameCore.RuleBlockKind | enum; base=System.Int32; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleBlockKind | field System.Int32 value__
+OpenGameCore.Base | OpenGameCore.RuleContext | constructor(OpenGameCore.GlobalVariables variables, UnityEngine.GameObject target)
+OpenGameCore.Base | OpenGameCore.RuleContext | property OpenGameCore.GameContext Game { get; }
+OpenGameCore.Base | OpenGameCore.RuleContext | property OpenGameCore.GlobalVariables Variables { get; }
+OpenGameCore.Base | OpenGameCore.RuleContext | property UnityEngine.GameObject Target { get; }
+OpenGameCore.Base | OpenGameCore.RuleContext | struct; base=System.ValueType; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleEngine | static class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleEngine | static method OpenGameCore.RuleResult EvaluateConditions(System.Collections.Generic.IReadOnlyList<OpenGameCore.RuleBlock> conditions, OpenGameCore.RuleContext context, OpenGameCore.RuleRegistry registry, System.Boolean skipUnavailable = false)
+OpenGameCore.Base | OpenGameCore.RuleEngine | static method OpenGameCore.RuleResult Execute(OpenGameCore.GameRule rule, OpenGameCore.RuleContext context, OpenGameCore.RuleRegistry registry)
+OpenGameCore.Base | OpenGameCore.RuleParameter | constructor(System.String label, OpenGameCore.VariableValue defaultValue, System.Boolean allowAnyKind = false)
+OpenGameCore.Base | OpenGameCore.RuleParameter | property OpenGameCore.VariableValue DefaultValue { get; }
+OpenGameCore.Base | OpenGameCore.RuleParameter | property System.Nullable<OpenGameCore.VariableKind> Kind { get; }
+OpenGameCore.Base | OpenGameCore.RuleParameter | property System.String Label { get; }
+OpenGameCore.Base | OpenGameCore.RuleParameter | struct; base=System.ValueType; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleRegistry | constructor()
+OpenGameCore.Base | OpenGameCore.RuleRegistry | method System.Boolean TryGet(System.String id, OpenGameCore.RuleBlockKind kind, out OpenGameCore.RuleBlockDefinition definition)
+OpenGameCore.Base | OpenGameCore.RuleRegistry | method System.Void RegisterAction(System.String id, System.String label, System.Func<OpenGameCore.RuleContext, OpenGameCore.RuleBlock, System.Boolean> action, params OpenGameCore.RuleParameter[] parameters)
+OpenGameCore.Base | OpenGameCore.RuleRegistry | method System.Void RegisterCondition(System.String id, System.String label, System.Func<OpenGameCore.RuleContext, OpenGameCore.RuleBlock, System.Boolean> condition, params OpenGameCore.RuleParameter[] parameters)
+OpenGameCore.Base | OpenGameCore.RuleRegistry | property System.Collections.Generic.IEnumerable<OpenGameCore.RuleBlockDefinition> Blocks { get; }
+OpenGameCore.Base | OpenGameCore.RuleRegistry | sealed class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleRegistry | static property OpenGameCore.RuleRegistry Runtime { get; }
+OpenGameCore.Base | OpenGameCore.RuleResult | const OpenGameCore.RuleResult ActionFailed = 3
+OpenGameCore.Base | OpenGameCore.RuleResult | const OpenGameCore.RuleResult ConditionFalse = 2
+OpenGameCore.Base | OpenGameCore.RuleResult | const OpenGameCore.RuleResult InvalidBlock = 1
+OpenGameCore.Base | OpenGameCore.RuleResult | const OpenGameCore.RuleResult Succeeded = 0
+OpenGameCore.Base | OpenGameCore.RuleResult | enum; base=System.Int32; interfaces=
+OpenGameCore.Base | OpenGameCore.RuleResult | field System.Int32 value__
+OpenGameCore.Base | OpenGameCore.RuleRunner | constructor()
+OpenGameCore.Base | OpenGameCore.RuleRunner | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Base | OpenGameCore.SignalBus | constructor()
+OpenGameCore.Base | OpenGameCore.SignalBus | event System.Action<OpenGameCore.GameSignal> Raised
+OpenGameCore.Base | OpenGameCore.SignalBus | method System.Boolean Publish(OpenGameCore.GameSignal signal)
+OpenGameCore.Base | OpenGameCore.SignalBus | sealed class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.VariableEntry | constructor(System.String key, OpenGameCore.VariableValue value)
+OpenGameCore.Base | OpenGameCore.VariableEntry | property OpenGameCore.VariableValue Value { get; }
+OpenGameCore.Base | OpenGameCore.VariableEntry | property System.String Key { get; }
+OpenGameCore.Base | OpenGameCore.VariableEntry | sealed class; base=System.Object; interfaces=
+OpenGameCore.Base | OpenGameCore.VariableKind | const OpenGameCore.VariableKind Boolean = 0
+OpenGameCore.Base | OpenGameCore.VariableKind | const OpenGameCore.VariableKind Float = 2
+OpenGameCore.Base | OpenGameCore.VariableKind | const OpenGameCore.VariableKind Integer = 1
+OpenGameCore.Base | OpenGameCore.VariableKind | const OpenGameCore.VariableKind String = 3
+OpenGameCore.Base | OpenGameCore.VariableKind | enum; base=System.Int32; interfaces=
+OpenGameCore.Base | OpenGameCore.VariableKind | field System.Int32 value__
+OpenGameCore.Base | OpenGameCore.VariableValue | method System.Boolean Equals(OpenGameCore.VariableValue other)
+OpenGameCore.Base | OpenGameCore.VariableValue | method System.Boolean Equals(System.Object obj)
+OpenGameCore.Base | OpenGameCore.VariableValue | method System.Int32 GetHashCode()
+OpenGameCore.Base | OpenGameCore.VariableValue | property OpenGameCore.VariableKind Kind { get; }
+OpenGameCore.Base | OpenGameCore.VariableValue | property System.Boolean Boolean { get; }
+OpenGameCore.Base | OpenGameCore.VariableValue | property System.Int32 Integer { get; }
+OpenGameCore.Base | OpenGameCore.VariableValue | property System.Single Float { get; }
+OpenGameCore.Base | OpenGameCore.VariableValue | property System.String Text { get; }
+OpenGameCore.Base | OpenGameCore.VariableValue | static method OpenGameCore.VariableValue From(System.Boolean value)
+OpenGameCore.Base | OpenGameCore.VariableValue | static method OpenGameCore.VariableValue From(System.Int32 value)
+OpenGameCore.Base | OpenGameCore.VariableValue | static method OpenGameCore.VariableValue From(System.Single value)
+OpenGameCore.Base | OpenGameCore.VariableValue | static method OpenGameCore.VariableValue From(System.String value)
+OpenGameCore.Base | OpenGameCore.VariableValue | struct; base=System.ValueType; interfaces=System.IEquatable<OpenGameCore.VariableValue>
+OpenGameCore.Base.Editor | OpenGameCore.Editor.IRuleBlockAuthoring | interface; base=; interfaces=
+OpenGameCore.Base.Editor | OpenGameCore.Editor.IRuleBlockAuthoring | method System.Boolean Supports(System.String blockId)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.IRuleBlockAuthoring | method System.Collections.Generic.IReadOnlyList<OpenGameCore.Editor.RuleArgumentOption> GetOptions(UnityEditor.SerializedProperty block, System.Int32 index)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.IRuleBlockAuthoring | method System.String Validate(UnityEditor.SerializedProperty block)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleArgumentOption | constructor(System.String id, System.String label)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleArgumentOption | property System.String Id { get; }
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleArgumentOption | property System.String Label { get; }
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleArgumentOption | struct; base=System.ValueType; interfaces=
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleBlockInspector | static class; base=System.Object; interfaces=
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleBlockInspector | static method System.Boolean SelectArgumentOption(UnityEditor.SerializedProperty block, System.Int32 index, System.String id)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleBlockInspector | static method System.String FirstIssue(UnityEditor.SerializedProperty blocks, OpenGameCore.RuleBlockKind kind)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleBlockInspector | static method System.String GetIssue(UnityEditor.SerializedProperty block, OpenGameCore.RuleBlockKind kind)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleBlockInspector | static method System.String ReadStringArgument(UnityEditor.SerializedProperty block, System.Int32 index)
+OpenGameCore.Base.Editor | OpenGameCore.Editor.RuleBlockInspector | static method System.Void DrawList(UnityEditor.SerializedProperty blocks, OpenGameCore.RuleBlockKind kind)
+OpenGameCore.Combat | OpenGameCore.Combat.CombatBlocks | constructor()
+OpenGameCore.Combat | OpenGameCore.Combat.CombatBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Combat | OpenGameCore.Combat.CombatBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Combat | OpenGameCore.Combat.ContactSignal | constructor()
+OpenGameCore.Combat | OpenGameCore.Combat.ContactSignal | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Combat | OpenGameCore.Combat.Health | constructor()
+OpenGameCore.Combat | OpenGameCore.Combat.Health | method System.Boolean ApplyDamage(System.Int32 amount)
+OpenGameCore.Combat | OpenGameCore.Combat.Health | property System.Int32 CurrentHealth { get; }
+OpenGameCore.Combat | OpenGameCore.Combat.Health | property System.Int32 MaxHealth { get; }
+OpenGameCore.Combat | OpenGameCore.Combat.Health | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Combat | OpenGameCore.Combat.MeleeAttack2D | constructor()
+OpenGameCore.Combat | OpenGameCore.Combat.MeleeAttack2D | method System.Boolean TryAttack(UnityEngine.Vector2 direction)
+OpenGameCore.Combat | OpenGameCore.Combat.MeleeAttack2D | method System.Void Attack()
+OpenGameCore.Combat | OpenGameCore.Combat.MeleeAttack2D | method System.Void SetAim(UnityEngine.Vector2 direction)
+OpenGameCore.Combat | OpenGameCore.Combat.MeleeAttack2D | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueAsset | constructor()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueAsset | method System.Boolean TryValidate(out System.String error)
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueAsset | property System.String StartNodeId { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueAsset | sealed class; base=UnityEngine.ScriptableObject; interfaces=
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueBlocks | constructor()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | constructor()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.Boolean SkipUnavailableConditions { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.Collections.Generic.IReadOnlyList<OpenGameCore.RuleBlock> Conditions { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.String Id { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.String NextNodeId { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.String RequiredActionId { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.String Signal { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | property System.String Text { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueChoice | sealed class; base=System.Object; interfaces=
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueNode | constructor()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueNode | property System.Collections.Generic.IReadOnlyList<OpenGameCore.Dialogue.DialogueChoice> Choices { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueNode | property System.String Id { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueNode | property System.String Line { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueNode | property System.String Speaker { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueNode | sealed class; base=System.Object; interfaces=
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialoguePanel | constructor()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialoguePanel | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | constructor()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | event System.Action Changed
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | method System.Boolean IsAvailable(OpenGameCore.Dialogue.DialogueChoice choice)
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | method System.Boolean TryBegin()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | method System.Boolean TryChoose(System.String choiceId)
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | method System.Void End()
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | property OpenGameCore.Dialogue.DialogueNode CurrentNode { get; }
+OpenGameCore.Dialogue | OpenGameCore.Dialogue.DialogueRunner | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Input | OpenGameCore.Input.InputButtonRelay | constructor()
+OpenGameCore.Input | OpenGameCore.Input.InputButtonRelay | method System.Void ReadInput(UnityEngine.InputSystem.InputAction+CallbackContext input)
+OpenGameCore.Input | OpenGameCore.Input.InputButtonRelay | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Input | OpenGameCore.Input.InputVector2Relay | constructor()
+OpenGameCore.Input | OpenGameCore.Input.InputVector2Relay | method System.Void ReadInput(UnityEngine.InputSystem.InputAction+CallbackContext input)
+OpenGameCore.Input | OpenGameCore.Input.InputVector2Relay | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Interactions | OpenGameCore.Interactions.Interactable | constructor()
+OpenGameCore.Interactions | OpenGameCore.Interactions.Interactable | method System.Boolean TryInteract(UnityEngine.Transform interactor)
+OpenGameCore.Interactions | OpenGameCore.Interactions.Interactable | property System.String Prompt { get; }
+OpenGameCore.Interactions | OpenGameCore.Interactions.Interactable | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Interactions | OpenGameCore.Interactions.Interactable | static method OpenGameCore.Interactions.Interactable FindNearest(OpenGameCore.GameContext game, UnityEngine.Vector3 position)
+OpenGameCore.Interactions | OpenGameCore.Interactions.InteractionBlocks | constructor()
+OpenGameCore.Interactions | OpenGameCore.Interactions.InteractionBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Interactions | OpenGameCore.Interactions.InteractionBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | constructor()
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean Has(System.String itemId, System.Int32 count)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean TryGetDefinition(System.String itemId, out OpenGameCore.Inventory.ItemDefinition definition)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean TryGive(System.String itemId, System.Int32 count, System.Int32 stackLimit)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean TryGiveCatalogItem(System.String itemId, System.Int32 count)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean TryRestoreState(System.String state)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean TryTake(System.String itemId, System.Int32 count)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Boolean TryTakeCatalogItem(System.String itemId, System.Int32 count)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Collections.Generic.IEnumerable<OpenGameCore.Inventory.ItemStack> GetStacks()
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Collections.Generic.IEnumerable<OpenGameCore.Inventory.ItemStack> GetStacks(System.String itemId)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.Int32 GetCount(System.String itemId)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | method System.String CaptureState()
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | property OpenGameCore.Inventory.ItemCatalog Catalog { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | property System.String SaveKey { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBag | sealed class; base=UnityEngine.MonoBehaviour; interfaces=OpenGameCore.ISaveParticipant
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBlocks | constructor()
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Inventory | OpenGameCore.Inventory.InventoryBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemCatalog | constructor()
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemCatalog | method System.Boolean TryGetDefinition(System.String itemId, out OpenGameCore.Inventory.ItemDefinition definition)
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemCatalog | property System.Collections.Generic.IReadOnlyList<OpenGameCore.Inventory.ItemDefinition> Definitions { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemCatalog | sealed class; base=UnityEngine.ScriptableObject; interfaces=
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemDefinition | constructor()
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemDefinition | property System.Int32 StackLimit { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemDefinition | property System.String DisplayName { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemDefinition | property System.String Id { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemDefinition | property UnityEngine.Sprite Icon { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemDefinition | sealed class; base=UnityEngine.ScriptableObject; interfaces=
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemPickup | constructor()
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemPickup | method System.Boolean TryCollect(OpenGameCore.Inventory.InventoryBag bag)
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemPickup | property OpenGameCore.Inventory.ItemDefinition Item { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemPickup | property System.Int32 Count { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemPickup | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemStack | property System.Int32 Count { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemStack | property System.Int32 StackLimit { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemStack | property System.String ItemId { get; }
+OpenGameCore.Inventory | OpenGameCore.Inventory.ItemStack | struct; base=System.ValueType; interfaces=
+OpenGameCore.Inventory.Editor | OpenGameCore.Inventory.Editor.CatalogItemAuthoring | constructor()
+OpenGameCore.Inventory.Editor | OpenGameCore.Inventory.Editor.CatalogItemAuthoring | method System.Boolean Supports(System.String blockId)
+OpenGameCore.Inventory.Editor | OpenGameCore.Inventory.Editor.CatalogItemAuthoring | method System.Collections.Generic.IReadOnlyList<OpenGameCore.Editor.RuleArgumentOption> GetOptions(UnityEditor.SerializedProperty block, System.Int32 index)
+OpenGameCore.Inventory.Editor | OpenGameCore.Inventory.Editor.CatalogItemAuthoring | method System.String Validate(UnityEditor.SerializedProperty block)
+OpenGameCore.Inventory.Editor | OpenGameCore.Inventory.Editor.CatalogItemAuthoring | sealed class; base=System.Object; interfaces=OpenGameCore.Editor.IRuleBlockAuthoring
+OpenGameCore.Movement | OpenGameCore.Movement.MovementBlocks | constructor()
+OpenGameCore.Movement | OpenGameCore.Movement.MovementBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Movement | OpenGameCore.Movement.MovementBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Movement | OpenGameCore.Movement.TopDownMotor2D | constructor()
+OpenGameCore.Movement | OpenGameCore.Movement.TopDownMotor2D | method System.Void SetMoveInput(UnityEngine.Vector2 input)
+OpenGameCore.Movement | OpenGameCore.Movement.TopDownMotor2D | method System.Void Stop()
+OpenGameCore.Movement | OpenGameCore.Movement.TopDownMotor2D | property UnityEngine.Vector2 Facing { get; }
+OpenGameCore.Movement | OpenGameCore.Movement.TopDownMotor2D | sealed class; base=UnityEngine.MonoBehaviour; interfaces=
+OpenGameCore.Quests | OpenGameCore.Quests.QuestBlocks | constructor()
+OpenGameCore.Quests | OpenGameCore.Quests.QuestBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Quests | OpenGameCore.Quests.QuestBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | constructor()
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | method System.Boolean TryAdvance(System.String questId, System.String expectedStageId, System.String nextStageId)
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | method System.Boolean TryComplete(System.String questId, System.String outcomeId)
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | method System.Boolean TryGetProgress(System.String questId, out OpenGameCore.Quests.QuestProgress progress)
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | method System.Boolean TryRestoreState(System.String state)
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | method System.Boolean TryStart(System.String questId, System.String initialStageId)
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | method System.String CaptureState()
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | property System.String SaveKey { get; }
+OpenGameCore.Quests | OpenGameCore.Quests.QuestJournal | sealed class; base=UnityEngine.MonoBehaviour; interfaces=OpenGameCore.ISaveParticipant
+OpenGameCore.Quests | OpenGameCore.Quests.QuestProgress | property System.Boolean IsCompleted { get; }
+OpenGameCore.Quests | OpenGameCore.Quests.QuestProgress | property System.String OutcomeId { get; }
+OpenGameCore.Quests | OpenGameCore.Quests.QuestProgress | property System.String StageId { get; }
+OpenGameCore.Quests | OpenGameCore.Quests.QuestProgress | struct; base=System.ValueType; interfaces=
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestBlockAuthoring | constructor()
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestBlockAuthoring | method System.Boolean Supports(System.String blockId)
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestBlockAuthoring | method System.Collections.Generic.IReadOnlyList<OpenGameCore.Editor.RuleArgumentOption> GetOptions(UnityEditor.SerializedProperty block, System.Int32 index)
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestBlockAuthoring | method System.String Validate(UnityEditor.SerializedProperty block)
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestBlockAuthoring | sealed class; base=System.Object; interfaces=OpenGameCore.Editor.IRuleBlockAuthoring
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestDefinition | constructor()
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestDefinition | property System.Collections.Generic.IReadOnlyList<OpenGameCore.Quests.Editor.QuestIdLabel> Outcomes { get; }
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestDefinition | property System.Collections.Generic.IReadOnlyList<OpenGameCore.Quests.Editor.QuestIdLabel> Stages { get; }
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestDefinition | property System.String Id { get; }
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestDefinition | property System.String Title { get; }
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestDefinition | sealed class; base=UnityEngine.ScriptableObject; interfaces=
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestIdLabel | constructor()
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestIdLabel | property System.String Id { get; }
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestIdLabel | property System.String Label { get; }
+OpenGameCore.Quests.Editor | OpenGameCore.Quests.Editor.QuestIdLabel | sealed class; base=System.Object; interfaces=
+OpenGameCore.Saves | OpenGameCore.Saves.SaveBlocks | constructor()
+OpenGameCore.Saves | OpenGameCore.Saves.SaveBlocks | method System.Void Register(OpenGameCore.RuleRegistry registry)
+OpenGameCore.Saves | OpenGameCore.Saves.SaveBlocks | sealed class; base=System.Object; interfaces=OpenGameCore.IRuleBlockProvider
+OpenGameCore.Saves | OpenGameCore.Saves.SlotStore | constructor(System.String directory)
+OpenGameCore.Saves | OpenGameCore.Saves.SlotStore | method System.Boolean TryLoad(System.String slot, OpenGameCore.ISaveParticipant participant)
+OpenGameCore.Saves | OpenGameCore.Saves.SlotStore | method System.Boolean TrySave(System.String slot, OpenGameCore.ISaveParticipant participant)
+OpenGameCore.Saves | OpenGameCore.Saves.SlotStore | sealed class; base=System.Object; interfaces=
+assembly OpenGameCore.AI
+assembly OpenGameCore.Base
+assembly OpenGameCore.Base.Editor
+assembly OpenGameCore.Combat
+assembly OpenGameCore.Dialogue
+assembly OpenGameCore.Dialogue.Editor
+assembly OpenGameCore.Input
+assembly OpenGameCore.Interactions
+assembly OpenGameCore.Inventory
+assembly OpenGameCore.Inventory.Editor
+assembly OpenGameCore.Movement
+assembly OpenGameCore.Quests
+assembly OpenGameCore.Quests.Editor
+assembly OpenGameCore.Saves

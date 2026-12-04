@@ -4,15 +4,15 @@ namespace OpenGameCore.AI
 {
     public enum PatrolState
     {
-        Patrolling,
-        Alert,
-        Returning
+        Patrolling = 0,
+        Alert = 1,
+        Returning = 2
     }
 
     public enum PatrolPlane
     {
-        World,
-        XY
+        World = 0,
+        XY = 1
     }
 
     [DisallowMultipleComponent]

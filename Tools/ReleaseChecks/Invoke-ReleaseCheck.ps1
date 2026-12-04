@@ -32,9 +32,14 @@ $settingsDirectory = Join-Path $project 'ProjectSettings'
 New-Item -ItemType Directory -Force $packageDirectory,$editorDirectory,$testsDirectory,$settingsDirectory | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.cs') -Destination $editorDirectory
 if ($Compatibility) {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Compatibility.cs') -Destination $editorDirectory
+    $env:OGC_CHECK_CONTRACT_BASELINE = Join-Path $PSScriptRoot 'Contracts'
+    $env:OGC_CHECK_CONTRACT_OUTPUT = $run
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Compatibility.cs'),
+        (Join-Path $env:OGC_CHECK_CONTRACT_BASELINE 'ContractCheck.cs') -Destination $editorDirectory
 } else {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PlayMode.cs'),(Join-Path $PSScriptRoot 'PlayMode.asmdef') -Destination $testsDirectory
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PlayMode.cs'),(Join-Path $PSScriptRoot 'PlayMode.asmdef'),
+        (Join-Path $PSScriptRoot 'LegacySlotPlayMode.cs'),(Join-Path $PSScriptRoot 'ReleaseCheckSaveParticipant.cs') -Destination $testsDirectory
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Fixtures') -Destination (Join-Path $project 'Fixtures') -Recurse
 }
 Copy-Item -LiteralPath (Join-Path $root 'ProjectSettings/ProjectVersion.txt') -Destination $settingsDirectory
 $manifest = Join-Path $packageDirectory 'manifest.json'
@@ -105,7 +110,7 @@ function Invoke-CheckPlayMode([string]$phase, [int]$expectedTests) {
 function Invoke-CheckPhase([string]$reference, [string]$phase) {
     Set-CheckRevision $reference $phase
     Invoke-CheckEditor 'ReleaseCheckInstall.Run' (Join-Path $run "$phase-install.log") 'OGC_RELEASE_INSTALL_PASS' 180
-    Invoke-CheckPlayMode $phase 1
+    Invoke-CheckPlayMode $phase 3
 }
 
 if ($Compatibility) {

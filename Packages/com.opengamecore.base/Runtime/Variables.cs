@@ -6,10 +6,10 @@ namespace OpenGameCore
 {
     public enum VariableKind
     {
-        Boolean,
-        Integer,
-        Float,
-        String
+        Boolean = 0,
+        Integer = 1,
+        Float = 2,
+        String = 3
     }
 
     [Serializable]

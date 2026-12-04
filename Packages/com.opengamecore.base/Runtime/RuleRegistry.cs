@@ -6,8 +6,8 @@ namespace OpenGameCore
 {
     public enum RuleBlockKind
     {
-        Condition,
-        Action
+        Condition = 0,
+        Action = 1
     }
 
     public readonly struct RuleParameter
@@ -45,7 +45,9 @@ namespace OpenGameCore
             Label = label;
             Kind = kind;
             Invoke = invoke;
-            Parameters = Array.AsReadOnly(parameters);
+            if (parameters == null)
+                throw new ArgumentNullException(nameof(parameters));
+            Parameters = Array.AsReadOnly((RuleParameter[])parameters.Clone());
         }
 
         public bool Matches(RuleBlock block)

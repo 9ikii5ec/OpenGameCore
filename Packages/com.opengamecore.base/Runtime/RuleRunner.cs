@@ -62,10 +62,10 @@ namespace OpenGameCore
 
     public enum RuleResult
     {
-        Succeeded,
-        InvalidBlock,
-        ConditionFalse,
-        ActionFailed
+        Succeeded = 0,
+        InvalidBlock = 1,
+        ConditionFalse = 2,
+        ActionFailed = 3
     }
 
     public static class RuleEngine

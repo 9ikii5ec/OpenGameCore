@@ -2,7 +2,7 @@
 
 OpenGameCore is a modular gameplay toolkit for Unity 6.3. Use named signals, conditions, and actions to build gameplay rules in the Inspector. Presets give you a starting selection of packages, and you can combine modules for games that span several genres.
 
-[Project status and roadmap (Russian)](ROADMAP.md)
+[OpenGameCore 1.x compatibility](COMPATIBILITY.md) · [Project status and roadmap (Russian)](ROADMAP.md)
 
 ## Get started
 
@@ -116,11 +116,13 @@ pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Rev
 
 The second command first saves a travel permit with the old packages, then updates Base and applies the module updates in Setup. Play Mode verifies that the permit and the peaceful choice survive. Upgrades between versions with Quests also load the source version's active quest and both saved endings. Starting with 0.7, the check exercises the quest inspector's validation in Edit Mode. With Interactions installed, the check exercises the courtyard controls and reloads the gate after both endings. For a target tag before 0.5, add `-LegacyUpgrade` to exercise the old remove-and-reinstall workflow. The script writes logs and JUnit results under `Artifacts/ReleaseChecks/`. It keeps the isolated project for investigation if a check fails.
 
-On Windows with Unity's Windows Build Support installed, run the compatibility suite for a published tag starting with `v0.11.0`.
+On Windows with Unity's Windows Build Support installed, run the compatibility suite for the published release tag. The suite can also capture the public API and block schema from `v0.12.0`.
 
 ```powershell
-pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v0.11.0 -Compatibility
-pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.10.0 -Revision v0.11.0
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -Revision v1.0.0 -Compatibility
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.3.0 -Revision v1.0.0
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.7.0 -Revision v1.0.0
+pwsh -File Tools/ReleaseChecks/Invoke-ReleaseCheck.ps1 -FromRevision v0.12.0 -Revision v1.0.0
 ```
 
-The compatibility suite starts with Base in an isolated project, applies each preset in Setup, then removes and restores Movement while checking a saved rule and its inspector warning. It exercises movement, patrol, and melee in Play Mode and repeats the same checks in a Windows standalone build. The separate upgrade check verifies that a source version with Interactions restores the opened gate in both saved Gatehouse endings.
+The compatibility suite starts with Base in an isolated project, applies each preset in Setup, then removes and restores Movement while checking a saved rule and its inspector warning. With all modules installed, it compares public signatures and block schemas to the [1.x baseline](COMPATIBILITY.md). It exercises movement, patrol, and melee in Play Mode and repeats the same checks in a Windows standalone build. The upgrade suite also loads the original variable-only format and checks that resaving preserves data for unavailable participants.

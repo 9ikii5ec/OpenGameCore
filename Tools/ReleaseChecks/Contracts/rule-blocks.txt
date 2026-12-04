@@ -1,0 +1,30 @@
+ai.start-patrol | Action | Distance: Float (Float default 4); Speed: Float (Float default 2); Detection range: Float (Float default 1.5); Alert delay: Float (Float default 1)
+ai.start-patrol-2d | Action | Distance: Float (Float default 4); Speed: Float (Float default 2); Detection range: Float (Float default 1.5); Alert delay: Float (Float default 1)
+ai.state-equals | Condition | State: String (String default "Patrolling")
+base.set-variable | Action | Key: String (String default ""); Value: Any (Boolean default true)
+base.variable-equals | Condition | Key: String (String default ""); Expected: Any (Boolean default true)
+combat.apply-damage | Action | Damage: Integer (Integer default 10)
+combat.attack-2d | Action | Horizontal aim: Float (Float default 0); Vertical aim: Float (Float default 0)
+combat.initialize-health | Action | Starting health: Integer (Integer default 100)
+combat.target-tag | Condition | Tag: String (String default "Player")
+dialogue.end | Action |
+dialogue.start | Action |
+interactions.configure-target | Action | Signal: String (String default ""); Prompt: String (String default "Interact"); Radius: Float (Float default 1.5)
+interactions.read-prompt | Action | Variable: String (String default "")
+interactions.use-nearby | Action |
+inventory.collect-pickup | Action |
+inventory.give-catalog-item | Action | Item ID: String (String default ""); Count: Integer (Integer default 1)
+inventory.give-item | Action | Item ID: String (String default ""); Count: Integer (Integer default 1); Stack limit: Integer (Integer default 1)
+inventory.has-item | Condition | Item ID: String (String default ""); Count: Integer (Integer default 1)
+inventory.initialize | Action |
+inventory.take-catalog-item | Action | Item ID: String (String default ""); Count: Integer (Integer default 1)
+inventory.take-item | Action | Item ID: String (String default ""); Count: Integer (Integer default 1)
+movement.set-input-2d | Action | Horizontal: Float (Float default 0); Vertical: Float (Float default 0)
+quests.advance | Action | Quest ID: String (String default ""); Expected stage ID: String (String default ""); Stage ID: String (String default "")
+quests.complete | Action | Quest ID: String (String default ""); Outcome ID: String (String default "")
+quests.is-active | Condition | Quest ID: String (String default "")
+quests.outcome-equals | Condition | Quest ID: String (String default ""); Outcome ID: String (String default "")
+quests.stage-equals | Condition | Quest ID: String (String default ""); Stage ID: String (String default "")
+quests.start | Action | Quest ID: String (String default ""); Stage ID: String (String default "")
+saves.load-slot | Action | Slot: String (String default "1")
+saves.save-slot | Action | Slot: String (String default "1")

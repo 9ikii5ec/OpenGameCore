@@ -17,6 +17,7 @@ public static class ReleaseCheckCompatibility
     private const string ScenePath = "Assets/CompatibilityCheck.unity";
     private const string MoveBlock = "movement.set-input-2d";
     private static readonly string[] ActionModules = { "ai", "combat", "movement" };
+    private static readonly string[] RpgModules = { "ai", "combat", "dialogue", "interactions", "inventory", "movement", "quests", "saves" };
     private static readonly (string Preset, string Label, string[] Modules)[] Configurations =
     {
         ("Base only", "Base only", Array.Empty<string>()),
@@ -24,7 +25,8 @@ public static class ReleaseCheckCompatibility
         ("2D Action", "2D Action", ActionModules),
         ("2D Action", "Movement removed", new[] { "ai", "combat" }),
         ("2D Action", "Movement restored", ActionModules),
-        ("RPG", "RPG", new[] { "ai", "combat", "dialogue", "interactions", "inventory", "movement", "quests", "saves" }),
+        ("RPG", "RPG", RpgModules),
+        ("RPG", "RPG with optional Input", RpgModules.Append("input").ToArray()),
         ("2D Action", "2D Action retained for runtime checks", ActionModules)
     };
 
@@ -77,6 +79,8 @@ public static class ReleaseCheckCompatibility
             if (!ReleaseCheckInstall.TryGetSetup(out var window, out var type))
                 return;
             VerifySerializedRule(expected.Contains(Prefix + "movement"));
+            if (expected.Contains(Prefix + "input"))
+                ReleaseContractCheck.Verify(new Version(core.version.Split('-')[0]));
             Debug.Log($"OGC_COMPAT_CONFIGURATION_PASS: {current.Label}.");
             if (step == Configurations.Length - 1)
             {
@@ -90,6 +94,8 @@ public static class ReleaseCheckCompatibility
             var toggles = window.rootVisualElement.Query<Toggle>().ToList();
             if (next.Label == "Movement removed")
                 toggles.Single(toggle => toggle.label == "Movement").value = false;
+            if (next.Modules.Contains("input"))
+                toggles.Single(toggle => toggle.label == "Input").value = true;
             var selected = toggles.Where(toggle => toggle.value).Select(toggle => toggle.label.ToLowerInvariant());
             if (!new HashSet<string>(selected, StringComparer.Ordinal).SetEquals(next.Modules))
                 throw new InvalidOperationException($"Setup selected unexpected modules for {next.Label}.");
