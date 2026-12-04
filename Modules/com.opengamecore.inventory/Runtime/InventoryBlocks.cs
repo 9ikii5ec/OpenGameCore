@@ -22,6 +22,15 @@ namespace OpenGameCore.Inventory
             registry.RegisterAction("inventory.take-item", "Inventory / Take item",
                 (context, block) => GetBag(context.Game)?.TryTake(block.GetArgument(0).Text, block.GetArgument(1).Integer) == true,
                 itemId, count);
+            registry.RegisterAction("inventory.give-catalog-item", "Inventory / Give catalog item",
+                (context, block) => GetBag(context.Game)?.TryGiveCatalogItem(block.GetArgument(0).Text, block.GetArgument(1).Integer) == true,
+                itemId, count);
+            registry.RegisterAction("inventory.take-catalog-item", "Inventory / Take catalog item",
+                (context, block) => GetBag(context.Game)?.TryTakeCatalogItem(block.GetArgument(0).Text, block.GetArgument(1).Integer) == true,
+                itemId, count);
+            registry.RegisterAction("inventory.collect-pickup", "Inventory / Collect pickup",
+                (context, _) => context.Target != null && context.Target.TryGetComponent(out ItemPickup pickup)
+                    && pickup.TryCollect(GetBag(context.Game)));
         }
 
         private static bool GiveItem(RuleContext context, RuleBlock block)

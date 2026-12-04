@@ -1,0 +1,11 @@
+{
+  "name": "OpenGameCore.Inventory.Editor",
+  "rootNamespace": "OpenGameCore.Inventory.Editor",
+  "references": [
+    "OpenGameCore.Base",
+    "OpenGameCore.Base.Editor",
+    "OpenGameCore.Inventory"
+  ],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

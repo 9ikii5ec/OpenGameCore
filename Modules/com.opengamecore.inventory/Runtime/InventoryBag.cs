@@ -37,10 +37,19 @@ namespace OpenGameCore.Inventory
             public List<Entry> items;
         }
 
+        [SerializeField] private ItemCatalog catalog;
+
         private Dictionary<string, Entry> items = new(StringComparer.Ordinal);
         private RuleRegistry session;
 
         public string SaveKey => "opengamecore.inventory";
+        public ItemCatalog Catalog => catalog;
+
+        public bool TryGetDefinition(string itemId, out ItemDefinition definition)
+        {
+            definition = null;
+            return catalog != null && catalog.TryGetDefinition(itemId, out definition);
+        }
 
         public int GetCount(string itemId) => FindItem(itemId)?.count ?? 0;
 
@@ -93,6 +102,23 @@ namespace OpenGameCore.Inventory
 
             return true;
         }
+
+        public bool TryGiveCatalogItem(string itemId, int count) =>
+            TryGetDefinition(itemId, out ItemDefinition definition) && GiveCatalogItem(definition, count);
+
+        internal bool TryGiveCatalogItem(ItemDefinition item, int count) =>
+            item != null && TryGetDefinition(item.Id, out ItemDefinition definition) && definition == item
+                && GiveCatalogItem(definition, count);
+
+        private bool GiveCatalogItem(ItemDefinition definition, int count)
+        {
+            // Existing entries retain the stack limit stored in the save or chosen by a legacy rule.
+            int stackLimit = FindItem(definition.Id)?.stackLimit ?? definition.StackLimit;
+            return TryGive(definition.Id, count, stackLimit);
+        }
+
+        public bool TryTakeCatalogItem(string itemId, int count) =>
+            TryGetDefinition(itemId, out _) && TryTake(itemId, count);
 
         public string CaptureState()
         {

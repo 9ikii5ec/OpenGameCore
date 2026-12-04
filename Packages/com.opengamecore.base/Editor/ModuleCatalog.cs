@@ -38,7 +38,7 @@ namespace OpenGameCore.Editor
             new GameCoreModule("Saves", "saves", "Save and load global variables by slot.", "Story", "RPG"),
             new GameCoreModule("Quests", "quests", "Quest stages, outcomes, and slot persistence.", "Story", "RPG"),
             new GameCoreModule("Interactions", "interactions", "Nearby scene objects, interaction prompts, and gameplay signals.", "RPG"),
-            new GameCoreModule("Inventory", "inventory", "Stackable items, inventory rule blocks, and slot persistence.", "RPG"),
+            new GameCoreModule("Inventory", "inventory", "Stackable items, item catalogs, pickups, and slot persistence.", "RPG"),
             new GameCoreModule("Movement", "movement", "Top-down 2D movement with Rigidbody2D.", "2D Action", "RPG"),
             new GameCoreModule("Input", "input", "Optional Unity Input System bindings for gameplay events and signals.",
                 providesRuleBlocks: false),

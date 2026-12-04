@@ -25,7 +25,7 @@ Enter Play Mode. In **Game Context**, set **Signal** to `choice.accept` and clic
 | **Base** | Named signals, Boolean/integer/float/string variables, variable equality, and variable assignment |
 | **Dialogue** | Branching conversations, a UI Toolkit dialogue panel, choice signals, and **Start dialogue** and **End dialogue** actions |
 | **Saves** | Save and load variables and `ISaveParticipant` components on the Game Context in a named slot under `Application.persistentDataPath/OpenGameCore/Saves`. Existing variable-only saves load in 0.3. |
-| **Inventory** | Stackable items with stable IDs and **Initialize bag**, **Has item**, **Give item**, and **Take item** rule blocks. |
+| **Inventory** | Stackable items with stable IDs, item catalogs, pickups, and rule actions for giving or taking items. |
 | **Quests** | A journal of quest stages and outcomes, with rule blocks and optional slot persistence. |
 | **Interactions** | Nearby targets, prompts, and named signals for interacting with scene objects. |
 | **Movement** | Top-down movement with `Rigidbody2D`, facing direction, and a rule action for setting movement input |
@@ -70,6 +70,14 @@ To author a conversation, create an **OpenGameCore → Dialogue** asset and assi
 ### Use Inventory in another scene
 
 Add an **Inventory Bag** to the **Game Context** object, or run **Inventory / Initialize bag** before loading a slot. **Give item** also creates a missing bag. Use the same case-sensitive item ID and stack limit each time you grant that item. Taking items requires the full requested count. Query amounts with `InventoryBag.GetCount` and enumerate stacks with `InventoryBag.GetStacks`. With Saves installed, the standard slot actions include the bag through `ISaveParticipant`.
+
+#### Configure an item catalog and a pickup
+
+1. Create **OpenGameCore → Inventory → Item Definition** assets. Set a case-sensitive ID, display name, icon, and stack limit for each item. Use the existing ID if the item is already in a rule or a saved slot. The inspectors flag duplicate IDs before Play Mode.
+2. Create an **Item Catalog** in the same asset menu, add the definitions, and assign it to the **Inventory Bag** on the rule's Game Context. Use **Inventory / Give catalog item** or **Inventory / Take catalog item** to select an ID from that catalog and set its amount. Use `InventoryBag.TryGetDefinition` to resolve a saved stack's ID to its display metadata.
+3. Add **Item Pickup** to the object in the scene and assign a definition from the bag's catalog and the quantity to grant. On the same object, configure **Interactable** on the same Game Context with a signal such as `world.pickup`. Set a rule's trigger to that signal and add **Inventory / Collect pickup**. The rule receives the pickup as its target. The object deactivates after the whole quantity is granted.
+
+Existing string-ID rules and saved slots keep their format. A saved item keeps its stack limit while any of it remains in the bag. After the last one is spent, the next grant through the catalog uses the definition's limit. A project-specific save participant can capture the pickup's active state if it needs to persist across scene reloads.
 
 ### Interact with a scene object
 
